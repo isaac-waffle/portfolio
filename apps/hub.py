@@ -46,6 +46,8 @@ LOCAL = [
          cmd=[PYTHON, "apps/legends.py"]),
     dict(key="radar", name="마켓 레이더", port=8505, icon="radar", color="#ff2d55", tab="레이더",
          cmd=[PYTHON, "apps/radar.py"]),
+    dict(key="dslab", name="DS Template", port=8506, icon="magnifier", color="#30b0c7",
+         cmd=[STREAMLIT, "run", "apps/ds_lab.py"]),
     dict(key="forecast", name="SI Forecast Desk", port=8765, icon="crystal", color="#af52de", tab="예측",
          cmd=["zsh", "start_live.sh"], stop=["zsh", "stop_live.sh"], cwd=FORECAST, wait=120),
     dict(key="site", name="포트폴리오 미리보기", port=8766, icon="globe", color="#007aff", tab="손익", path="/demos/pnl.html",  # 주식 데스크에는 손익 분석기(일·주·월)로
@@ -252,7 +254,8 @@ def radar_info() -> str:
 
 def local() -> dict:
     sub = {"traders": traders_info(), "legends": legends_info(), "radar": radar_info(), "trading": trading_info(), "earnings": _cache["earn"] or "미국 어닝 캘린더 · 종목별 분석",
-           "forecast": forecast_info(), "site": "site/ 폴더를 내 컴퓨터에서 미리 보기"}
+           "forecast": forecast_info(), "site": "site/ 폴더를 내 컴퓨터에서 미리 보기",
+           "dslab": "Load → clean → join → model, with Python & SQL side by side"}
     apps = [dict(key=a["key"], name=a["name"], port=a["port"], icon=a["icon"], color=a["color"],
                  up=is_up(a["port"]), sub=sub.get(a["key"], ""), tab=a.get("tab", ""), path=a.get("path", ""),
                  ok=a.get("cwd", ROOT).exists()) for a in LOCAL]
