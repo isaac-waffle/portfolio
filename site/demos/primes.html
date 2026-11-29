@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Primes in Binary — Isaac Kim</title>
+<meta name="description" content="A fun project: hunting for patterns in prime numbers using only their binary digits, with interactive spirals, hypercubes and grids, and every finding checked against random fake primes.">
+<meta property="og:title" content="Primes in Binary — hunting for patterns bit by bit">
+<meta property="og:description" content="Interactive charts of primes as bits, hypercube corners and zero/one counts, with each claim tested against fake primes.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/img/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --soft:#f1f4f8; --pill:#eef1f5; --text:#0f172a; --sub:#475569; --mute:#94a3b8; --line:#e2e8f0;
+  --accent:#1d3a8a; --up:#15803d; --down:#c2362c;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12141c; --card:#1a1d28; --soft:#222634; --pill:#262b3a; --text:#eceef6; --sub:#b3b8cc; --mute:#7f859d; --line:#2c3142;
+  --accent:#93a7ff; --up:#4cc38a; --down:#ff7b72; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12141c; --card:#1a1d28; --soft:#222634; --pill:#262b3a; --text:#eceef6; --sub:#b3b8cc; --mute:#7f859d; --line:#2c3142;
+  --accent:#93a7ff; --up:#4cc38a; --down:#ff7b72; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);color:var(--text);font-family:var(--font);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600}
+button:hover{border-color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 64px}
+@media (min-width:700px){.wrap{padding:0 32px 72px}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0;min-height:60px}
+.back{font-size:14px;font-weight:500;color:var(--sub);text-decoration:none}
+.back:hover{color:var(--accent)}
+.hero{padding:14px 0 10px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--sub);letter-spacing:.06em;text-transform:uppercase}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+h1{font-weight:700;font-size:clamp(32px,6vw,48px);line-height:1.1;letter-spacing:-.03em;margin:10px 0 12px}
+.lede{font-size:18px;color:var(--sub);margin:0}
+h2{font-size:clamp(22px,3.4vw,27px);font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:56px 0 8px}
+h2 small{display:block;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+p{margin:10px 0}
+.sub{color:var(--sub)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--pill);padding:1px 5px;border-radius:4px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0;padding:0;list-style:none}
+.toc a{display:inline-block;font-size:13px;font-weight:600;text-decoration:none;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.toc a:hover{color:var(--accent);border-color:var(--accent)}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0}
+.ctrl{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--sub);margin-bottom:10px}
+.ctrl input[type=range]{flex:1;min-width:150px;accent-color:var(--accent)}
+.ctrl .out{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.ctrl label{display:inline-flex;align-items:center;gap:5px}
+canvas{display:block;width:100%;border-radius:8px;background:var(--soft);touch-action:none}
+.hv{font-size:13px;min-height:22px;margin-top:8px;color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.leg{font-size:12.5px;color:var(--mute);margin-top:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.two .lab{font-size:13px;font-weight:600;margin-bottom:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--soft);border-radius:8px;padding:10px 12px}
+.tile span{display:block;font-size:12.5px;color:var(--sub)}
+.tile b{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.find{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:14px 0}
+.find.real{border-left-color:var(--up)}
+.find b:first-child{display:block}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+thead th{border-top:0;font-size:12px;font-weight:600;color:var(--sub);background:var(--soft)}
+.ok{color:var(--up);font-weight:600}.no{color:var(--sub)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.box h3{margin:0 0 6px;font-size:16px}
+.err{color:var(--down);font-size:13px}
+ol.take{padding-left:20px}ol.take li{margin:6px 0}
+.foot{font-size:13px;color:var(--mute);margin:48px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.foot a{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../">‹ Isaac Kim</a></div>
+
+  <header class="hero">
+    <span class="kicker"><i></i>Fun project · everything runs in your browser</span>
+    <h1>Primes in Binary</h1>
+    <p class="lede">Can you see a pattern in the primes if you only ever look at their bits? I kept coming up with ways to draw them, and Claude helped me write the code and the counting. Every pattern below was checked against a set of random fake primes, so you can tell what is real.</p>
+    <ul class="toc">
+      <li><a href="#test">The fake-prime test</a></li>
+      <li><a href="#spiral">Ulam spiral</a></li>
+      <li><a href="#bits">Bit map</a></li>
+      <li><a href="#cube">Bits as axes</a></li>
+      <li><a href="#fake">Real vs fake</a></li>
+      <li><a href="#grid">Zeros vs ones</a></li>
+      <li><a href="#race">The …01 vs …11 race</a></li>
+      <li><a href="#sum">What held up</a></li>
+    </ul>
+  </header>
+
+  <h2 id="test"><small>Method</small>The fake-prime test</h2>
+  <p>A chart can show a pattern that isn't really there. So every idea here is drawn twice: once with the real primes, and once with <b>fake primes</b>. Those are numbers that no prime below 100 divides, kept at random so they thin out at the same rate real primes do.</p>
+  <p>If the fake primes show the same pattern, the pattern only comes from "not divisible by small numbers". If only the real primes show it, it is something about primes themselves.</p>
+
+  <h2 id="spiral"><small>Warm-up</small>The Ulam spiral</h2>
+  <p>Write 1 in the middle and wind the numbers outward in a square spiral, then colour only the primes. Diagonal streaks appear. Each streak is a quadratic like <code>4n² + bn + c</code> that happens to give many primes.</p>
+  <div class="fig" id="fig-spiral">
+    <div class="ctrl"><span>Grid size</span><input type="range" class="sz" min="11" max="301" step="2" value="201"><span class="out"></span></div>
+    <canvas style="aspect-ratio:1;max-width:620px;margin:0 auto"></canvas>
+    <div class="hv">Hover a cell to see its number in binary.</div>
+  </div>
+
+  <h2 id="bits"><small>Rule from here on</small>Only binary</h2>
+  <p>From here on I only used the binary digits. Each row below is one prime and each dark cell is a 1 bit. The bars show how often each bit position is 1.</p>
+  <div class="fig" id="fig-bitmap">
+    <div class="ctrl"><span>Range</span><input type="range" class="mx" min="50" max="20000" step="50" value="1000"><span class="out"></span></div>
+    <canvas class="bm"></canvas>
+    <canvas class="bar" style="margin-top:10px;background:transparent"></canvas>
+    <div class="leg">Left = high bits, right = the 1s bit. Dashed line = 50%, a fair coin.</div>
+    <div class="hv"></div>
+  </div>
+  <div class="find"><b>What it shows</b>The last bit is always 1, because every prime except 2 is odd. Every other bit is 1 about half the time. Each bit on its own looks like a coin flip.</div>
+
+  <h2 id="cube"><small>My idea #1</small>Every bit is an axis</h2>
+  <p>A 2-bit number is a point <code>(x, y)</code>, so 3 = <code>11</code> sits at (1, 1). A 3-bit number is <code>(x, y, z)</code>, a corner of a cube, so 5 = <code>101</code> is (1, 0, 1). With k bits, every number is a corner of a k-dimensional cube. Below, only the primes are kept. A line joins two primes that differ in exactly one bit.</p>
+  <div class="fig" id="fig-cube">
+    <div class="ctrl"><span>Bits = dimensions</span><input type="range" class="k" min="2" max="14" step="1" value="4"><button type="button" class="spin">Pause</button><span class="out"></span></div>
+    <canvas style="height:520px"></canvas>
+    <div class="leg">Drag to rotate. Hover a point to see its one-bit neighbours. At 14 bits it shows every prime up to 10,000.</div>
+    <div class="hv"></div>
+  </div>
+  <p>At 3 bits all the primes except 2 sit on one face of the cube, the face where the last bit is 1. At 14 bits there are clumps and bands that look like structure, which led to the next question.</p>
+
+  <h2 id="fake"><small>Is it real?</small>Real primes vs fake primes, 20 bits</h2>
+  <p>Here are all 78,498 primes below one million on a 20-dimensional cube, next to the same number of fake primes. Turn on the mod-3 colouring to see the one layer both of them skip.</p>
+  <div class="fig" id="fig-fake">
+    <div class="ctrl"><button type="button" class="spin">Pause</button><button type="button" class="regen">New fake primes</button><label><input type="checkbox" class="m3"> Colour by alternating bit sum mod 3</label></div>
+    <div class="two">
+      <div><div class="lab la"></div><canvas class="a" style="height:340px"></canvas></div>
+      <div><div class="lab lb"></div><canvas class="b" style="height:340px"></canvas></div>
+    </div>
+    <div class="leg"></div>
+  </div>
+  <div class="sheet"><table>
+    <thead><tr><th>Measured in bits, up to 1,000,000</th><th>Real primes</th><th>Fake primes</th></tr></thead>
+    <tbody>
+      <tr><td>Average number of 1 bits</td><td>10.31</td><td>10.31</td></tr>
+      <tr><td>Share of each bit that is 1 (except the last)</td><td>≈ 50%</td><td>≈ 50%</td></tr>
+      <tr><td>Average one-bit-flip neighbours that are prime</td><td>1.955</td><td>1.96 – 1.97</td></tr>
+      <tr><td>Isolated (no prime neighbour at all)</td><td>12.1%</td><td>12.0%</td></tr>
+    </tbody>
+  </table></div>
+  <div class="find"><b>What it shows</b>The two clouds look the same. The bands come from squashing 20 dimensions into 3, plus some "forbidden layers" that come from small primes:</div>
+  <ul>
+    <li><b>Divisible by 3, in bits:</b> count the 1s in even positions, subtract the 1s in odd positions. If the result is a multiple of 3, so is the number. Primes avoid that whole layer of the cube; only 3 itself is in it.</li>
+    <li><b>Divisible by 5, in bits:</b> weight the bits 1, 2, 4, 3, 1, 2, 4, 3, … and add them up. Every small prime q makes a layer like this, with weights 2ⁱ mod q.</li>
+  </ul>
+  <p class="sub">When the fake primes were filtered by 2, 3, 5 and 7 only, they had more neighbours (2.05) than real primes. Filtering by every prime below 100 closed that gap.</p>
+
+  <h2 id="grid"><small>My idea #2</small>Count the zeros and the ones</h2>
+  <p>Put each prime at <code>x = number of 0s</code>, <code>y = number of 1s</code>. So 2 = <code>10</code> goes to (1, 1), 3 = <code>11</code> to (0, 2), 5 = <code>101</code> to (1, 2). This uses every prime up to 4,194,303 (22 bits).</p>
+  <div class="fig" id="fig-grid">
+    <div class="ctrl"><span>Max bits</span><input type="range" class="L" min="4" max="22" step="1" value="22"><span class="out"></span></div>
+    <div class="ctrl">
+      <label><input type="radio" name="gm" value="cnt" checked> Prime count</label>
+      <label><input type="radio" name="gm" value="ratio"> Prime rate %</label>
+      <label><input type="radio" name="gm" value="par"> Odd vs even number of 1s</label>
+    </div>
+    <div class="hv">Hover a cell for exact counts.</div>
+    <canvas></canvas>
+    <div class="leg"></div>
+  </div>
+  <div class="find real"><b>Row y = 2 has only five primes</b>Odd numbers with two 1s look like <code>100…001</code>, which is 2ⁿ + 1. They can only be prime when n is a power of 2, and only five such primes are known: 3, 5, 17, 257 and 65537.</div>
+  <div class="find real"><b>Column x = 0 (all ones)</b><code>111…1</code> = 2ⁿ − 1 can only be prime when n is prime (Mersenne numbers). Up to 22 bits this works for n = 2, 3, 5, 7, 13, 17 and 19. n = 11 fails, because 2047 = 23 × 89.</div>
+  <div class="find real"><b>An odd number of 1s gives more primes</b>Among 22-bit odd numbers, 12.6% are prime when the number of 1s is even and 14.2% when it is odd.</div>
+  <div class="sheet"><table>
+    <thead><tr><th>22-bit odd numbers</th><th>Divisible by 3</th><th>Prime</th><th>Prime, after removing multiples of 3</th></tr></thead>
+    <tbody>
+      <tr><td>Even number of 1s</td><td>37.1%</td><td>12.6%</td><td>20.0%</td></tr>
+      <tr><td>Odd number of 1s</td><td>29.6%</td><td>14.2%</td><td>20.1%</td></tr>
+    </tbody>
+  </table></div>
+  <p>The difference comes from the mod-3 rule. With an even number of 1s, "even-position 1s minus odd-position 1s" is even, so it can be 0, its most likely value, and 0 means divisible by 3. With an odd number of 1s it can never be 0. Remove the multiples of 3 and the gap disappears. The effect also fades as numbers get longer:</p>
+  <div class="fig" id="fig-parity">
+    <canvas></canvas>
+    <div class="leg">How many times more primes the odd-number-of-1s group has than the even group, by bit length. Counted up to 2²⁶ ≈ 67 million.</div>
+  </div>
+
+  <h2 id="race"><small>The one that is really about primes</small>The …01 vs …11 race</h2>
+  <p>Every odd prime ends in <code>01</code> or <code>11</code> in binary, and up to 22 bits the split is almost exactly even (147,935 vs 148,008). Now count them in order, as a race. Add 1 for each <code>…11</code> prime and subtract 1 for each <code>…01</code> prime.</p>
+  <div class="fig" id="fig-race">
+    <div class="ctrl"><span>Range</span><input type="range" class="L" min="10" max="22" step="1" value="22"><span class="out"></span><button type="button" class="regen">New fake primes</button></div>
+    <div class="tiles">
+      <div class="tile"><span>Real: time …11 is ahead</span><b class="ma"></b></div>
+      <div class="tile"><span>Fake: time …11 is ahead</span><b class="mb"></b></div>
+      <div class="tile"><span>First time real …01 leads</span><b class="mc"></b></div>
+    </div>
+    <canvas></canvas>
+    <div class="leg"><span style="color:#378ADD">━</span> real primes &nbsp; <span style="color:#D85A30">━</span> fake primes &nbsp; above 0 = …11 ahead, red dots = the rare moments …01 leads</div>
+    <div class="hv"></div>
+  </div>
+  <div class="find real"><b>Real, and not explained by the sieve</b>Real primes ending <code>…11</code> are ahead 99.88% of the time. <code>…01</code> first takes the lead at 26,861, and only briefly. Fake primes wander up and down like a coin-flip walk. This is <b>Chebyshev's bias</b>. Explaining it exactly needs the Generalised Riemann Hypothesis, which is where this project started.</div>
+
+  <h2><small>Bonus</small>Even-length binary palindromes</h2>
+  <p>A palindrome reads the same both ways, like <code>10101</code>. If it has an even number of bits, every 1 in an even position is mirrored by a 1 in an odd position. So the alternating sum is 0 and the number is a multiple of 3. Of the 329 binary-palindrome primes below 4.2 million, only one has even length: <code>11</code> = 3.</p>
+
+  <h2 id="sum"><small>Summary</small>What held up</h2>
+  <div class="sheet"><table>
+    <thead><tr><th>Idea (all in binary)</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Last bit is always 1</td><td class="ok">Real (odd)</td></tr>
+      <tr><td>Forbidden layers on the hypercube (mod 3, 5, 7 …)</td><td class="ok">Real (small-prime rules)</td></tr>
+      <tr><td>Two 1s → only 3, 5, 17, 257, 65537</td><td class="ok">Real (Fermat primes)</td></tr>
+      <tr><td>All 1s → number of 1s must be prime</td><td class="ok">Real (Mersenne)</td></tr>
+      <tr><td>Odd number of 1s → more primes</td><td class="ok">Real, via mod 3; fades with size</td></tr>
+      <tr><td>…11 beats …01 in the race</td><td class="ok">Real and prime-specific (Chebyshev's bias)</td></tr>
+      <tr><td>Even-length palindromes are never prime (except 3)</td><td class="ok">Real (mod 3)</td></tr>
+      <tr><td>Clumps in the 14- and 20-dimensional cube</td><td class="no">Projection plus sieve; fake primes show them too</td></tr>
+      <tr><td>Bits flipped between consecutive primes (avg 3.001)</td><td class="no">Same in fake primes</td></tr>
+      <tr><td>Reversed bits still prime (22.6%)</td><td class="no">Same in fake primes</td></tr>
+      <tr><td>Longest run of 0s or 1s</td><td class="no">Same in fake primes</td></tr>
+    </tbody>
+  </table></div>
+  <ol class="take">
+    <li>Writing primes in binary shows the small-prime rules as clear geometric layers, which is fun to look at.</li>
+    <li>Once those rules are accounted for, the bits of primes look random in every test here except the race.</li>
+    <li>The race is the one place where prime-specific order shows up, and it ties back to the Riemann Hypothesis.</li>
+  </ol>
+
+  <p class="foot">Ideas and questions by Isaac; code and counting written together with Claude. All charts are computed live in your browser from a sieve of the first 4,194,304 numbers. The 26-bit figure was computed offline. ·
+    <a href="../">Home</a> · <a href="https://github.com/isaac-waffle/portfolio/tree/main/site/assets/js/primes" target="_blank" rel="noopener">Source</a></p>
+</div>
+<script src="../assets/js/primes/core.js?v=1"></script>
+<script src="../assets/js/primes/figs-geometry.js?v=1"></script>
+<script src="../assets/js/primes/figs-counting.js?v=1"></script>
+</body>
+</html>
