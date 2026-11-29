@@ -1,4 +1,4 @@
-"""Shared screen helpers — table state (raw, cleaning steps, joined tables), the code panel, SQLite runner."""
+"""Shared screen helpers: table state (raw, cleaning steps, joined tables), the code panel, SQLite runner."""
 from __future__ import annotations
 
 import io
@@ -63,7 +63,7 @@ def set_steps(name: str, steps: list[dict]):
 
 
 def code_name(name: str) -> str:
-    """Name used in generated code — name_clean once it has cleaning steps."""
+    """Name used in generated code: name_clean once it has cleaning steps."""
     return f"{name}_clean" if steps_of(name) else name
 
 
@@ -75,7 +75,7 @@ def table(name: str) -> pd.DataFrame:
 
 
 def run_sql(query: str) -> pd.DataFrame:
-    """Raw tables under their own name, cleaned ones as name_clean, joined tables by their name — all in SQLite."""
+    """Raw tables under their own name, cleaned ones as name_clean, joined tables by their name, all in SQLite."""
     con = sqlite3.connect(":memory:")
     try:
         for n, df in st.session_state.raw.items():
@@ -96,7 +96,7 @@ def remember(step: str, py: str, sql: str):
 def code_panel(step: str, py: str, sql: str, runnable: bool = True):
     """Right side: Python and SQL doing exactly what the left side shows."""
     remember(step, py, sql)
-    st.markdown("**🧾 The code for this**")
+    st.markdown("**Code**")
     tp, ts = st.tabs(["Python", "SQL"])
     with tp:
         st.code(py, language="python", line_numbers=True, wrap_lines=True)
@@ -105,19 +105,19 @@ def code_panel(step: str, py: str, sql: str, runnable: bool = True):
             st.caption("Python fits this step better than SQL.")
             return
         st.code(sql, language="sql", line_numbers=True, wrap_lines=True)
-        if runnable and st.button("▶ Run this SQL", key=f"run_{step}"):
+        if runnable and st.button("Run this SQL", key=f"run_{step}"):
             first = sql.split(";")[0] if sql.count(";") > 1 else sql
             try:
                 st.dataframe(run_sql(first.strip().rstrip(";")), height=220, hide_index=True)
                 if sql.count(";") > 1:
                     st.caption("Ran the first statement only.")
-            except Exception as e:  # e.g. SQL edited by hand — show the reason only
+            except Exception as e:  # e.g. SQL edited by hand; show the reason only
                 st.error(f"SQL error: {e}")
 
 
 def need_table() -> str | None:
     if not names():
-        st.info("Load a file or the practice data in ① Load first.")
+        st.info("Load a file or the practice data in step 1 first.")
         return None
     return st.session_state.active
 

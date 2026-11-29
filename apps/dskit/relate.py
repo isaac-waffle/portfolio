@@ -1,4 +1,4 @@
-"""Pick X and Y, find relations — correlation ranking, leakage flags, overlapping Xs, and whether a relation survives controls."""
+"""Pick X and Y, find relations: correlation ranking, leakage flags, overlapping Xs, and whether a relation survives controls."""
 from __future__ import annotations
 
 import numpy as np
@@ -15,7 +15,7 @@ def date_columns(df: pd.DataFrame) -> list[str]:
 
 
 def task_options(df: pd.DataFrame, y: str) -> list[str]:
-    """Problem types that fit Y — the first one is the recommendation."""
+    """Problem types that fit Y; the first one is the recommendation."""
     s, k = df[y], kind(df[y])
     if k == CAT:
         return ["classification"] if s.nunique(dropna=True) == 2 else []
@@ -58,7 +58,7 @@ def ranking(df: pd.DataFrame, y: str, features: list[str]) -> pd.DataFrame:
         else:
             strength = _eta(df[c], yv)
             how = f"group gap {strength:.2f}"
-        flag = "possible leak — known only after Y?" if strength > 0.95 else ""
+        flag = "possible leak: known only after Y?" if strength > 0.95 else ""
         rows.append({"X": c, "kind": k, "strength": round(strength, 3), "relation": how, "warning": flag})
     out = pd.DataFrame(rows, columns=["X", "kind", "strength", "relation", "warning"])
     return out.sort_values("strength", ascending=False).reset_index(drop=True)
@@ -91,7 +91,7 @@ def _ols_coef(y: pd.Series, X: pd.DataFrame, name: str) -> float:
 
 
 def control_check(df: pd.DataFrame, y: str, x: str, controls: list[str]) -> dict:
-    """Slope of x→y without vs with controls. A big drop means the controls explained it."""
+    """Slope of x on y without vs with controls. A big drop means the controls explained it."""
     cols = [x] + [c for c in controls if c not in (x, y)]
     d = df[[y] + cols].dropna()
     if len(d) < 20 or kind(d[x]) != NUM:
@@ -101,11 +101,11 @@ def control_check(df: pd.DataFrame, y: str, x: str, controls: list[str]) -> dict
     adj = _ols_coef(yv, _design(d, cols), x) if len(cols) > 1 else raw
     change = (adj - raw) / abs(raw) if raw else 0.0
     if raw and np.sign(adj) != np.sign(raw):
-        verdict = "Sign flipped — a control may be the real driver (Simpson's paradox)"
+        verdict = "Sign flipped. A control may be the real driver (Simpson's paradox)."
     elif change < -0.5:
-        verdict = "Shrank by more than half — the controls explain much of it"
+        verdict = "Shrank by more than half. The controls explain much of it."
     elif abs(change) <= 0.2:
-        verdict = "Barely moved — the relation survives controls (still not proof of causation)"
+        verdict = "Barely moved. The relation survives controls, which still is not proof of causation."
     else:
-        verdict = "Moved somewhat — the controls explain part of it"
+        verdict = "Moved somewhat. The controls explain part of it."
     return {"ok": True, "raw": raw, "adj": adj, "change": change, "n": len(d), "verdict": verdict}

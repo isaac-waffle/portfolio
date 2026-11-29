@@ -1,4 +1,4 @@
-"""Overview, issue finder and table joins — every function returns new frames/lists and leaves inputs alone."""
+"""Overview, issue finder and table joins. Every function returns new frames/lists and leaves inputs alone."""
 from __future__ import annotations
 
 import pandas as pd
@@ -20,7 +20,7 @@ def _looks_date(s: pd.Series) -> bool:
 
 
 def kind(s: pd.Series) -> str:
-    """What a column is — numeric / category / date / id / text."""
+    """What a column is: numeric / category / date / id / text."""
     name = str(s.name).lower()
     n, nu = len(s.dropna()), s.nunique(dropna=True)
     if _looks_date(s):
@@ -65,14 +65,14 @@ def _column_issues(df: pd.DataFrame, c: str) -> list[dict]:
         out.append(_issue("high" if miss > 0.3 else "medium", c, f"{miss:.1%} missing",
                           "drop column" if miss > 0.5 else ("fill median" if k == NUM else "fill mode")))
     if s.nunique(dropna=True) <= 1:
-        out.append(_issue("medium", c, "only one value — carries no information", "drop column"))
+        out.append(_issue("medium", c, "only one value, carries no information", "drop column"))
     if k == NUM:
         lo, hi = iqr_bounds(s.dropna())
         n_out = int(((s < lo) | (s > hi)).sum())
         if n_out and n_out <= 0.05 * len(s.dropna()):
             out.append(_issue("medium", c, f"{n_out} outliers (outside {lo:,.1f} – {hi:,.1f})", "clip to IQR"))
         elif n_out:
-            out.append(_issue("low", c, f"{n_out / len(s.dropna()):.0%} outside IQR — likely several clusters, not outliers",
+            out.append(_issue("low", c, f"{n_out / len(s.dropna()):.0%} outside IQR, likely several clusters rather than outliers",
                               "check a chart"))
         if (s < 0).any() and (s.dropna() >= 0).mean() > 0.95:
             out.append(_issue("medium", c, f"{int((s < 0).sum())} negative values in a mostly positive column",
@@ -80,7 +80,7 @@ def _column_issues(df: pd.DataFrame, c: str) -> list[dict]:
     if k == DATE and not pt.is_datetime64_any_dtype(s):
         out.append(_issue("low", c, "dates stored as text", "convert to date"))
     if k == TEXT and s.nunique() > 0.9 * len(s.dropna()):
-        out.append(_issue("low", c, "almost every value is different — hard to use in a model", "drop column"))
+        out.append(_issue("low", c, "almost every value is different, hard to use in a model", "drop column"))
     return out
 
 

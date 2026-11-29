@@ -1,4 +1,4 @@
-"""Code shown next to each step — Python and SQL with the chosen table and column names filled in, ready to paste and run."""
+"""Code shown next to each step: Python and SQL with the chosen table and column names filled in, ready to paste and run."""
 from __future__ import annotations
 
 from .clean import _q
@@ -67,7 +67,7 @@ def join(lt: str, rt: str, lk: str, rk: str, how: str, rel: str) -> tuple[str, s
     validate = {"1:1": "one_to_one", "1:N": "one_to_many", "N:1": "many_to_one"}.get(rel, "many_to_many")
     on = f"on='{lk}'" if lk == rk else f"left_on='{lk}', right_on='{rk}'"
     py = f"""merged = {lt}.merge({rt}, {on}, how='{how}',
-                   validate='{validate}',   # raises if the relation differs → no silent row blow-up
+                   validate='{validate}',   # raises if the relation differs, so rows can't multiply silently
                    indicator=True)
 merged['_merge'].value_counts()   # both / left_only / right_only
 
@@ -133,7 +133,7 @@ for c in {sorted(cat & set(X))!r}:
 import statsmodels.formula.api as smf
 raw = smf.ols('{y} ~ {x}', data={t}).fit()
 adj = smf.ols('{y} ~ {x}{' + ' + ctrl if ctrl else ''}', data={t}).fit()
-print(raw.params['{x}'], adj.params['{x}'])   # a big drop → the controls explained it"""
+print(raw.params['{x}'], adj.params['{x}'])   # a big drop means the controls explained it"""
     first_cat = next((c for c in X if c in cat), None)
     sql = f"-- mean Y per group (categorical X)\nSELECT {_q(first_cat)}, COUNT(*) AS n, AVG({_q(y)}) AS avg_y\nFROM {t}\nGROUP BY {_q(first_cat)}\nORDER BY avg_y DESC;" if first_cat else ""
     if x:

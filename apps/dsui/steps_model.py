@@ -1,4 +1,4 @@
-"""Steps ⑤–⑧ — visualize, X/Y and relations, model, export code."""
+"""Steps 5 to 8: visualize, X/Y and relations, model, export code."""
 from __future__ import annotations
 
 import numpy as np
@@ -53,7 +53,7 @@ def visualize():
     t = C.need_table()
     if not t:
         return
-    st.header("⑤ Visualize")
+    st.header("Visualize")
     df = C.table(t)
     nums, cats, dates = _cols(df, NUM), _cols(df, CAT), _cols(df, DATE)
     left, right = st.columns([LEFT, RIGHT], gap="large")
@@ -74,13 +74,13 @@ def visualize():
             st.info("Needs a numeric column.")
             return
         st.plotly_chart(_figure(df, kind, x, y, color), use_container_width=True)
-        st.caption("Tip: scatter + color split shows whether the relation differs by group.")
+        st.caption("Scatter with a color split shows whether the relation differs by group.")
     with right:
         C.code_panel("5_viz", *codegen.chart(C.code_name(t), kind, x, y, color, _bin_width(df, x)))
 
 
 def _control_section(df: pd.DataFrame, y: str, X: list[str], rank: pd.DataFrame) -> tuple:
-    st.subheader("🔍 Causality check: does it survive controls?")
+    st.subheader("Does it survive controls?")
     nx = [c for c in rank["X"] if profile.kind(df[c]) == NUM]  # strongest first
     if not nx:
         st.caption("Needs a numeric X.")
@@ -94,8 +94,8 @@ def _control_section(df: pd.DataFrame, y: str, X: list[str], rank: pd.DataFrame)
         C.kpis([("Slope before", f"{res['raw']:+.4f}"), ("After controls", f"{res['adj']:+.4f}"),
                 ("Change", f"{res['change']:+.0%}")])
         st.info(res["verdict"])
-        st.caption("Correlation ≠ causation. Real causal claims need an experiment (A/B) or a natural experiment — "
-                   "this only screens out confounders.")
+        st.caption("Correlation is not causation. This screens out confounders; a causal claim still needs "
+                   "an experiment (A/B) or a natural experiment.")
     else:
         st.caption(res["msg"])
     return x, ctrl
@@ -105,7 +105,7 @@ def relations():
     t = C.need_table()
     if not t:
         return
-    st.header("⑥ Choose X · Y · find relations")
+    st.header("X and Y")
     ss, df = st.session_state, C.table(t)
     cands = [c for c in df.columns if relate.task_options(df, c)]
     if not cands:
@@ -117,7 +117,7 @@ def relations():
         y = c1.selectbox("Y (what to predict)", cands, index=cands.index(ss.y) if ss.y in cands else len(cands) - 1)
         task = c2.selectbox("Problem type", relate.task_options(df, y), format_func=relate.TASKS.get)
         feats = relate.usable_features(df, y)
-        X = st.multiselect("X (inputs) — IDs, dates and free text left out", feats,
+        X = st.multiselect("X (inputs). IDs, dates and free text are left out.", feats,
                            default=[c for c in ss.X if c in feats] or feats)
         ss.y, ss.task, ss.X = y, task, X
         if not X:
@@ -129,11 +129,11 @@ def relations():
                         use_container_width=True)
         leak = rank[rank["warning"] != ""]
         if not leak.empty:
-            st.error("Possible leak: " + ", ".join(leak["X"]) + " — is this value only known after Y happens?")
+            st.error("Possible leak: " + ", ".join(leak["X"]) + ". Is this value only known after Y happens?")
         col = relate.collinear(df, X)
         if not col.empty:
             pairs = ", ".join(f"{a}~{b} ({r})" for a, b, r in col.itertuples(index=False))
-            st.warning(f"Xs that look alike: {pairs} — one of each pair is enough.")
+            st.warning(f"Xs that look alike: {pairs}. One of each pair is enough.")
         x, ctrl = _control_section(df, y, X, rank)
     with right:
         cat = {c for c in X if profile.kind(df[c]) != NUM}
@@ -175,11 +175,11 @@ def _tab_models(t: str, df: pd.DataFrame, y: str, X: list[str], task: str):
             if best:
                 base = good["baseline"]["metrics"][main] if "baseline" in good else 0.0
                 score = good[best]["metrics"][main]
-                st.success(f"🏆 {names[best]} — {main} {score:.3f} ({score - base:+.3f} vs baseline)")
+                st.success(f"Best: {names[best]}, {main} {score:.3f} ({score - base:+.3f} vs baseline)")
                 _best_charts(good[best], task)
             first = next(iter(good.values()))
             st.caption(f"Train {first['n_train']} rows / test {first['n_test']} rows. "
-                       "If the linear model is about as good as the forest, use the linear one — it's easier to explain.")
+                       "If the linear model is about as good as the forest, use the linear one. It's easier to explain.")
     with right:
         opts = picks or list(names)
         show = st.selectbox("Show code for", opts, format_func=names.get, index=opts.index(best) if best in opts else 0)
@@ -219,8 +219,8 @@ def _ts_models(t: str, df: pd.DataFrame, y: str):
                                         "MAPE": f"{r['metrics']['MAPE']:.1%}"} for m, r in good.items()]),
                          hide_index=True, use_container_width=True)
             best = min(good, key=lambda m: good[m]["metrics"]["MAE"])
-            st.success(f"🏆 {names[best]} — off by {good[best]['metrics']['MAE']:,.2f} on average"
-                       + (" (the baseline won → the models found no extra pattern)" if best == "naive" else ""))
+            st.success(f"Best: {names[best]}, off by {good[best]['metrics']['MAE']:,.2f} on average"
+                       + (". The baseline won, so the models found no extra pattern." if best == "naive" else ""))
             _ts_chart(s, good, names, best, horizon)
             st.caption("Backtest = hide the last stretch and predict it. Forecast = refit on everything and look ahead.")
     with right:
@@ -232,13 +232,13 @@ def model():
     t = C.need_table()
     if not t:
         return
-    st.header("⑦ Model")
+    st.header("Model")
     ss, df = st.session_state, C.table(t)
     if not ss.y or ss.y not in df.columns or not ss.task:
-        st.info("Pick Y in ⑥ first.")
+        st.info("Pick Y in step 6 first.")
         return
-    st.caption(f"Y = **{ss.y}** · {relate.TASKS[ss.task]} · always read it against the baseline — "
-               "a model that can't beat it is useless.")
+    st.caption(f"Y = **{ss.y}** · {relate.TASKS[ss.task]} · compare against the baseline; "
+               "a model that can't beat it adds nothing.")
     if ss.task == "timeseries":
         _ts_models(t, df, ss.y)
     else:
@@ -246,7 +246,7 @@ def model():
 
 
 def export():
-    st.header("⑧ Export all code")
+    st.header("Export code")
     code = st.session_state.code
     if not code:
         st.info("Code collects here as you go through the steps.")
@@ -255,8 +255,8 @@ def export():
     py = "\n\n".join(f"# %% {k.split('_', 1)[1]}\n{code[k][0]}" for k in order)
     sql = "\n\n".join(f"-- ===== {k.split('_', 1)[1]} =====\n{code[k][1]}" for k in order if code[k][1])
     c1, c2 = st.columns(2)
-    c1.download_button("⬇ analysis.py", py, "analysis.py", use_container_width=True, type="primary")
-    c2.download_button("⬇ analysis.sql", sql, "analysis.sql", use_container_width=True)
+    c1.download_button("analysis.py", py, "analysis.py", use_container_width=True, type="primary")
+    c2.download_button("analysis.sql", sql, "analysis.sql", use_container_width=True)
     st.caption("`# %%` cells run one by one in VS Code or Jupyter. Reflects the last screen of each step.")
     tp, ts = st.tabs(["Python", "SQL"])
     tp.code(py, language="python", line_numbers=True, wrap_lines=True)
