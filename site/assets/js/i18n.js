@@ -3,7 +3,10 @@
 (function () {
   "use strict";
   var KO = {
-    "nav.tools": "도구", "nav.work": "프로젝트", "nav.exp": "경력", "nav.about": "소개", "nav.contact": "연락하기",
+    "nav.fun": "재미", "nav.tools": "도구",
+    "fun.h": "재미로 만든 프로젝트", "fun.p": "호기심에서 시작한 사이드 프로젝트입니다. 모두 브라우저 안에서 돌아갑니다.",
+    "fun.pr.when": "인터랙티브 · 브라우저에서 실행", "fun.pr.h": "2진법으로 본 소수",
+    "fun.pr.p": "소수를 2진수 비트로만 보면서 패턴을 찾습니다. 울람 나선, 20차원 큐브의 꼭짓점이 된 소수, 0·1 개수 격자, …01과 …11의 경주까지. 모든 패턴은 무작위 가짜 소수와 비교해 검증했습니다.", "nav.work": "프로젝트", "nav.exp": "경력", "nav.about": "소개", "nav.contact": "연락하기",
     "hero.eyebrow": "데이터 사이언티스트 · 암스테르담",
     "hero.pitch": "예측 모델, 데이터 파이프라인, 분석 도구를 만들고 <em>현실 데이터로 검증합니다</em>.",
     "hero.now": "현재", "hero.nowV": "Verisure 데이터·리포팅 애널리스트",
