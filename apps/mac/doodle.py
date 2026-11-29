@@ -270,12 +270,21 @@ def branch(p: Pen):
     p.line([(660, 452), (650, 560), (540, 610), (385, 660)])
 
 
+def magnifier(p: Pen):
+    p.line([(250, 760), (770, 756)])                                                     # 바닥 선
+    for x, h in ((300, 560), (390, 470), (480, 610)):                                    # 막대
+        p.line([(x, 758), (x + 4, h), (x + 62, h + 4), (x + 60, 756)])
+    p.ellipse(610, 400, 120, 118, width=9)                                               # 돋보기 렌즈
+    p.line([(525, 485), (380, 640)], width=14, passes=2)                                 # 손잡이
+
+
 SUBJECTS = {"robot": (robot, 11), "person": (person, 5), "cat": (cat, 3), "house": (house, 8), "chart": (chart, 21),
             "calendar": (calendar, 22), "traders": (traders, 23), "crystal": (crystal, 24), "globe": (globe, 25),
             "camera": (camera, 26), "flask": (flask, 27), "moneybag": (moneybag, 28), "rocket": (rocket, 29),
-            "cycle": (cycle, 30), "branch": (branch, 31), "legends": (legends, 32), "stocks": (stocks, 33), "radar": (radar, 34)}
+            "cycle": (cycle, 30), "branch": (branch, 31), "legends": (legends, 32), "stocks": (stocks, 33), "radar": (radar, 34),
+            "magnifier": (magnifier, 35)}
 HUB = ["chart", "calendar", "traders", "legends", "stocks", "radar", "crystal", "globe", "camera", "person", "flask", "moneybag", "house", "rocket",
-       "cycle", "branch"]
+       "cycle", "branch", "magnifier"]
 
 
 def small_paper() -> Image.Image:

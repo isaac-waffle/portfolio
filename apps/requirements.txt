@@ -7,3 +7,6 @@ scikit-learn>=1.9
 scipy>=1.17
 requests>=2.34
 websockets>=13
+statsmodels>=0.15
+prophet>=1.5
+openpyxl>=3.1

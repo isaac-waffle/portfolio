@@ -16,6 +16,7 @@
 | 10분 단타 규칙 백테스트 (5분봉, 규칙 176개를 학습·확인·시험 기간으로 검증 — 번개의 규칙) | `scalp_lab.py` (명령줄) | - |
 | 월가 전설 5인 (버핏·멍거·그레이엄·린치·드러켄밀러의 기준을 규칙으로 옮겨 관심종목 50개 + 직접 넣은 티커마다 사자/중립/팔자와 이유, Yahoo 재무·일봉, 6시간마다 갱신, Claude API 없음) | `legends.py` + `legends.html` | 8504 |
 | 마켓 레이더 (히트맵 1일·1주·1달·3달·올해 · 레딧 인기 종목 · 이상 옵션 거래 · 내부자 매매. 화면은 사이트의 `site/demos/radar.html`을 공책 테마로 그대로 씀) | `radar.py` | 8505 |
+| DS Template (English UI — load → inspect → clean → join → visualize → X/Y & causality check → logistic/linear/RF/ARIMA/Prophet, with matching Python & SQL beside every step, export to `analysis.py`/`.sql`) | `ds_lab.py` (+ `dskit/`, `dsui/`) | 8506 |
 | SI Forecast Desk (16개 종목 실시간 예측, `~/Desktop/stock-forecast-intraday`의 `start_live.sh`로 실행) | 별도 폴더 | 8765 |
 | 포트폴리오 사이트 미리보기 | `site/` | 8766 |
 
