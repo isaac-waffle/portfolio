@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SnowDesk — Isaac Kim</title>
+<meta name="description" content="A fun project: a macOS menu-bar app that lets it snow on the desktop. Snow piles on windows, fallen snow rolls into snowmen, and Santa drops ornaments on a tree. Try it live in the browser.">
+<meta property="og:title" content="SnowDesk — let it snow on your Mac">
+<meta property="og:description" content="Snow that piles on your windows, snowmen you build from it, and a tree Santa decorates. A native macOS app, re-created here in the browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/img/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --soft:#f1f4f8; --pill:#eef1f5; --text:#0f172a; --sub:#475569; --mute:#94a3b8; --line:#e2e8f0;
+  --accent:#1d3a8a;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12141c; --card:#1a1d28; --soft:#222634; --pill:#262b3a; --text:#eceef6; --sub:#b3b8cc; --mute:#7f859d; --line:#2c3142;
+  --accent:#93a7ff; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12141c; --card:#1a1d28; --soft:#222634; --pill:#262b3a; --text:#eceef6; --sub:#b3b8cc; --mute:#7f859d; --line:#2c3142;
+  --accent:#93a7ff; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);color:var(--text);font-family:var(--font);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 64px}
+@media (min-width:700px){.wrap{padding:0 32px 72px}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0;min-height:60px}
+.back{font-size:14px;font-weight:500;color:var(--sub);text-decoration:none}
+.back:hover{color:var(--accent)}
+.hero{display:flex;gap:20px;align-items:center;padding:10px 0 6px}
+.hero img{width:84px;height:84px;flex:none}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--sub);letter-spacing:.06em;text-transform:uppercase}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+h1{font-weight:700;font-size:clamp(32px,6vw,48px);line-height:1.1;letter-spacing:-.03em;margin:6px 0 8px}
+.lede{font-size:17px;color:var(--sub);margin:0}
+@media (max-width:560px){.hero{flex-direction:column;align-items:flex-start}.hero img{width:64px;height:64px}}
+h2{font-size:clamp(22px,3.4vw,27px);font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:52px 0 8px}
+p{margin:10px 0}
+.sub{color:var(--sub)}
+
+/* ---------- the fake desktop ---------- */
+.desk{position:relative;margin:22px 0 10px;aspect-ratio:16/10;max-height:76vh;width:100%;border-radius:14px;overflow:hidden;
+  background:#13204d url(../assets/img/snowdesk/wallpaper.jpg) center/cover no-repeat;box-shadow:0 18px 50px rgba(8,14,40,.35);
+  user-select:none;-webkit-user-select:none;touch-action:pan-y;font-size:12px;color:#e8ecf8}
+@media (max-width:560px){.desk{aspect-ratio:3/4}}
+.desk canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.menubar{position:absolute;left:0;right:0;top:0;height:24px;z-index:60;display:flex;align-items:center;gap:14px;padding:0 12px;
+  background:rgba(14,20,48,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-weight:500}
+.menubar b{font-weight:700}
+.menubar .spacer{flex:1}
+.menubar button{all:unset;cursor:pointer;padding:1px 7px;border-radius:5px;font-size:13px;line-height:20px}
+.menubar button:hover,.menubar button[aria-expanded="true"]{background:rgba(255,255,255,.22)}
+.menubar button:focus-visible{outline:2px solid #fff}
+.menu{position:absolute;top:26px;right:56px;z-index:70;min-width:280px;padding:5px;border-radius:9px;
+  background:rgba(236,239,247,.92);color:#16182a;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 34px rgba(0,0,0,.35);font-size:13px}
+.menu[hidden]{display:none}
+.mi{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;padding:3px 10px 3px 22px;border-radius:5px;cursor:pointer;position:relative}
+.mi.sub{padding-left:36px}
+.mi.on::before{content:"✓";position:absolute;left:8px}
+.mi.sub.on::before{left:22px}
+.mi:hover:not(:disabled),.mi:focus-visible{background:#3b6fe0;color:#fff}
+.mi:disabled{color:#8a8ea3;cursor:default}
+.mi kbd{font:inherit;opacity:.6}
+.menu hr{border:0;border-top:1px solid rgba(0,0,0,.12);margin:5px 8px}
+.win{position:absolute;z-index:10;border-radius:10px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.4);background:#f7f8fb;color:#1c2133}
+.win .bar{height:26px;display:flex;align-items:center;gap:6px;padding:0 10px;background:#e6e8ef;cursor:grab;touch-action:none;font-weight:600;font-size:11.5px;color:#555b70}
+.win .bar:active{cursor:grabbing}
+.win .bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}
+.win .bar i:nth-child(2){background:#febc2e}.win .bar i:nth-child(3){background:#28c840}
+.win .bar span{flex:1;text-align:center;margin-right:42px}
+.win .body{padding:10px 12px;font-size:12px;line-height:1.5}
+.win.term{background:#161927;color:#cfd6ee}
+.win.term .bar{background:#262a3b;color:#aab1c8}
+.win.term .body{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+.win.term .ok{color:#62d39a}
+#w1{left:7%;top:16%;width:30%;height:38%}
+#w2{left:41%;top:9%;width:27%;height:30%}
+@media (max-width:560px){#w1{left:5%;top:12%;width:58%;height:24%}#w2{left:30%;top:40%;width:60%;height:20%}}
+.dock{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:50;display:flex;gap:6px;padding:5px 7px;border-radius:14px;
+  background:rgba(225,230,245,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25)}
+.dock span{width:30px;height:30px;border-radius:8px;background:linear-gradient(160deg,var(--c1),var(--c2))}
+.dock img{width:30px;height:30px}
+@media (max-width:560px){.dock span{width:22px;height:22px}.dock img{width:22px;height:22px}}
+.bubble{position:absolute;z-index:80;padding:6px 14px;border-radius:17px;background:rgba(20,33,74,.88);color:#fff;font-weight:600;font-size:13px;
+  white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
+.bubble.on{opacity:1;transform:none}
+.bubble.off{opacity:0;transform:translateY(-16px);transition:opacity .6s,transform .6s}
+
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acts button{font:inherit;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px}
+.acts button:hover,.acts button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.acts .hint{font-size:13px;color:var(--mute);margin-left:4px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:15px}
+.card p{margin:0;font-size:14px;color:var(--sub)}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:14px}
+.stats div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.stats b{display:block;font-size:20px;letter-spacing:-.02em}
+.stats span{font-size:12.5px;color:var(--sub)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tags span{font-size:12px;font-weight:600;color:var(--sub);background:var(--pill);border-radius:999px;padding:3px 10px}
+.foot{font-size:13px;color:var(--mute);margin:48px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.foot a{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../">‹ Isaac Kim</a></div>
+
+  <header class="hero">
+    <img src="../assets/img/snowdesk/icon.png" alt="SnowDesk app icon: a hand-drawn snowflake on lined paper" width="84" height="84">
+    <div>
+      <span class="kicker"><i></i>Fun project · macOS app</span>
+      <h1>SnowDesk</h1>
+      <p class="lede">A tiny menu-bar app that lets it snow on my Mac. Snow piles up on windows, I roll it into snowmen, and Santa flies by to decorate the tree.</p>
+    </div>
+  </header>
+
+  <div class="desk" id="desk" aria-label="Interactive demo of a snowy Mac desktop">
+    <canvas id="snow"></canvas>
+    <div class="menubar">
+      <b>Finder</b><span>File</span><span>Edit</span><span>View</span>
+      <span class="spacer"></span>
+      <button type="button" id="snowMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="SnowDesk menu">❄</button>
+      <span id="clock"></span>
+    </div>
+    <div class="menu" id="snowMenu" role="menu" hidden></div>
+
+    <div class="win" id="w1">
+      <div class="bar"><i></i><i></i><i></i><span>Notes</span></div>
+      <div class="body"><b>Things to try</b><br>• Drag this window fast to shake off its snow<br>• Swipe the cursor over a snow pile<br>• ⌥/Alt-click the snowy ground for a snowman<br>• Open the ❄ menu up top</div>
+    </div>
+    <div class="win term" id="w2">
+      <div class="bar"><i></i><i></i><i></i><span>Terminal</span></div>
+      <div class="body">$ swift test<br><span class="ok">Executed 30 tests, 0 failures</span><br>$ ./build.sh install<br>Installed SnowDesk.app<br>$ <span class="ok">it's snowing ❄</span></div>
+    </div>
+
+    <div class="dock" id="dock" aria-hidden="true">
+      <span style="--c1:#6ec3ff;--c2:#2563eb"></span><span style="--c1:#ffd36e;--c2:#f59e0b"></span>
+      <span style="--c1:#7ee0a1;--c2:#16a34a"></span><span style="--c1:#fca5a5;--c2:#dc2626"></span>
+      <span style="--c1:#c4b5fd;--c2:#7c3aed"></span><img src="../assets/img/snowdesk/icon.png" alt="">
+    </div>
+  </div>
+
+  <div class="acts">
+    <button type="button" data-act="santa">🎅 Call Santa</button>
+    <button type="button" data-act="snowman">⛄ Build a snowman</button>
+    <button type="button" data-act="blizzard" aria-pressed="false">🌨 Blizzard</button>
+    <button type="button" data-act="clear">🧹 Clear snow</button>
+    <span class="hint">Tree ornaments: <b id="ornCount">0/46</b> · your tree is saved in this browser</span>
+  </div>
+
+  <h2>How it works</h2>
+  <p class="sub">The real thing is a native Swift app. This page re-creates it in JavaScript with the same physics and the app's own artwork.</p>
+  <div class="grid">
+    <div class="card"><h3>Snow behind your work</h3><p>One transparent, click-through window per screen sits just above the wallpaper, under the desktop icons and every app, so the snow never covers what you are doing.</p></div>
+    <div class="card"><h3>Piles that slide</h3><p>Each surface keeps a heightmap of snow. A new flake slides downhill until the slope is gentle enough, so piles form natural mounds and spill off window edges.</p></div>
+    <div class="card"><h3>Window tops as roofs</h3><p>The app reads where every window is (no screen recording needed) and lands flakes only on top edges you can actually see. Drag a window fast and its snow falls off.</p></div>
+    <div class="card"><h3>Santa and the tree</h3><p>Every minute Santa has an 8% chance of flying by and drops a random ornament into one of 46 slots. The tree is saved, so it fills up day by day. (He visits more often here.)</p></div>
+  </div>
+
+  <h2>Numbers</h2>
+  <div class="stats">
+    <div><b>228 KB</b><span>app size</span></div>
+    <div><b>~10%</b><span>CPU, down from ~30% after profiling</span></div>
+    <div><b>46</b><span>ornament slots on the tree</span></div>
+    <div><b>30</b><span>unit tests (piles, tree, Santa)</span></div>
+  </div>
+  <p class="sub">Profiling showed most of the CPU went into SpriteKit re-stroking the outline of every snow pile each frame. Dropping the stroke and faking the edge with a second, slightly raised bluish fill cut CPU use to a third.</p>
+  <div class="tags"><span>Swift</span><span>AppKit</span><span>SpriteKit</span><span>Core Graphics</span><span>XCTest</span><span>Canvas (web demo)</span></div>
+
+  <p class="foot">Built for fun with Claude Code after seeing a "snow on your Mac" video. Wallpaper, icon, tree, Santa and snowmen are all drawn in code. ·
+    <a href="../">Home</a></p>
+</div>
+<script src="../assets/js/snowdesk/physics.js?v=2"></script>
+<script src="../assets/js/snowdesk/desk.js?v=2"></script>
+<script src="../assets/js/snowdesk/ui.js?v=2"></script>
+</body>
+</html>
