@@ -1,0 +1,46 @@
+name: Update NL Data Job Radar
+
+# Daily: Dutch data roles from public job boards, checked against the IND recognised-sponsor register, as one JSON file.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['jobradar/**', 'site/data/jobradar-skills.json', '.github/workflows/jobradar.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jobradar
+  cancel-in-progress: false
+
+jobs:
+  jobradar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install pytest==8.3.4
+
+      - run: python -m pytest jobradar/tests -q
+
+      # Exits non-zero (and publishes nothing) when no jobs are found, so the last good file stays.
+      - run: python -m jobradar.build --out out
+
+      - name: Publish to the jobradar-data branch (single commit, force-pushed)
+        working-directory: out
+        run: |
+          rm -rf .git
+          git init -q -b jobradar-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jobs.json
+          git commit -q -m "jobradar $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" jobradar-data
