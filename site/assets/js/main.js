@@ -223,7 +223,7 @@
 
   /* ---------- project content ---------- */
   var P = [
-    { id: "lab", art: "lab", chip: "Live", live: true, meta: "2026 · Forecasting",
+    { id: "lab", tool: true, art: "lab", chip: "Live", live: true, meta: "2026 · Forecasting",
       title: "Live Stock Forecast Lab",
       blurb: "Cloud forecasts for 16 stocks, each one scored in public.",
       tags: ["Python", "scikit-learn", "Walk-forward", "GitHub Actions", "Static JSON API"],
@@ -301,7 +301,7 @@
       ],
       links: [] },
 
-    { id: "earnings", art: "earn", chip: "Live demo", live: true, meta: "2026 · Equity research",
+    { id: "earnings", tool: true, art: "earn", chip: "Live demo", live: true, meta: "2026 · Equity research",
       title: "Earnings Desk",
       blurb: "A pre-earnings brief for every upcoming US report.",
       tags: ["Python", "yfinance", "Options data", "GitHub Actions", "SVG charts", "i18n"],
@@ -319,7 +319,7 @@
       ],
       links: [["Try the live demo", "demos/earnings.html", true], ["View the code", "https://github.com/isaac-waffle/portfolio/tree/main/earnings"]] },
 
-    { id: "legends", art: "legends", chip: "Live demo", live: true, meta: "2026 · Equity research",
+    { id: "legends", tool: true, art: "legends", chip: "Live demo", live: true, meta: "2026 · Equity research",
       title: "Wall Street Legends",
       blurb: "Five famous investors' rules applied to 50 stocks.",
       tags: ["Python", "yfinance", "Rule engine", "GitHub Actions", "Static JSON API", "i18n"],
@@ -432,7 +432,7 @@
       '<span class="more">Read case study ' + arrow + "</span></div></button>";
   }).join(""); }
   function drawGrid() {
-    grid_.innerHTML = cards(P.filter(function (p) { return !p.fun; }));
+    grid_.innerHTML = cards(P.filter(function (p) { return !p.fun && !p.tool; }));
     /* the newest fun project (Primes) goes first */
     if (funGrid) funGrid.innerHTML = cards(P.filter(function (p) { return p.fun; }).sort(function (a, b) { return (b.id === "primes") - (a.id === "primes"); }));
   }
@@ -456,7 +456,7 @@
     if (id === "lab" && window.labSummary) { var el = dlg.querySelector("[data-lab-summary]"); if (el) el.innerHTML = window.labSummary(); }
     dlg.showModal(); dlg.scrollTop = 0;
   }
-  [grid_, funGrid].forEach(function (g) { if (g) g.addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (b) openCase(b.getAttribute("data-p")); }); });
+  [grid_, funGrid, $("#tools")].forEach(function (g) { if (g) g.addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (b) openCase(b.getAttribute("data-p")); }); });
   document.querySelectorAll("dialog.case").forEach(function (d) {
     d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
   });
