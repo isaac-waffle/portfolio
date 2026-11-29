@@ -204,6 +204,33 @@
     return s + '<text x="' + x0 + '" y="' + (y0 + bits * (cell + gap) + 26) + '" fill="' + C.ink3 + '" font-size="13" font-family="ui-monospace,monospace">2 = 10 · 3 = 11 · 5 = 101 · 7 = 111 · …</text></svg>';
   };
 
+  /* SnowDesk: a night desktop with a window and the Dock collecting snow, a tree and falling flakes. */
+  ART.snow = function () {
+    var w = 640, h = 360, r = rng(1225), s = '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="xMidYMid slice">';
+    s += '<defs><linearGradient id="snowSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1233"/><stop offset="1" stop-color="#36559a"/></linearGradient></defs>';
+    s += '<rect width="' + w + '" height="' + h + '" fill="url(#snowSky)"/>';
+    s += '<path d="M0 282 Q160 258 320 276 T640 266 V360 H0Z" fill="#e7eefb"/>';
+    s += '<g><rect x="70" y="92" width="210" height="140" rx="10" fill="#f7f8fb"/><rect x="70" y="92" width="210" height="22" rx="10" fill="#e3e6ee"/>' +
+      '<circle cx="84" cy="103" r="4" fill="#ff5f57"/><circle cx="97" cy="103" r="4" fill="#febc2e"/><circle cx="110" cy="103" r="4" fill="#28c840"/>' +
+      '<rect x="88" y="130" width="150" height="7" rx="3" fill="#d5dae6"/><rect x="88" y="146" width="120" height="7" rx="3" fill="#d5dae6"/><rect x="88" y="162" width="135" height="7" rx="3" fill="#d5dae6"/>' +
+      '<path d="M74 93 Q90 78 112 86 Q140 74 168 84 Q200 72 232 84 Q258 78 276 93Z" fill="#fff"/></g>';
+    s += '<g transform="translate(470 286)"><rect x="-7" y="-14" width="14" height="16" fill="#4a2e22"/>';
+    [[0, 150, 64], [-40, 120, 52], [-78, 92, 40], [-112, 62, 28]].forEach(function (t) {
+      s += '<path d="M' + (-t[2]) + ' ' + (t[0] - 12) + ' L0 ' + (t[0] - 12 - t[1] * 0.55) + ' L' + t[2] + ' ' + (t[0] - 12) + 'Z" fill="#1f5246"/>' +
+        '<path d="M' + (-t[2]) + ' ' + (t[0] - 12) + ' Q0 ' + (t[0] - 4) + ' ' + t[2] + ' ' + (t[0] - 12) + 'Z" fill="#dfe9fb"/>';
+    });
+    s += '<path d="M0 -192 l6 14 15 1 -12 9 4 15 -13 -8 -13 8 4 -15 -12 -9 15 -1z" fill="#ffcc33"/>';
+    [[-30, -40, "#d8313b"], [24, -52, "#f2b632"], [-14, -86, "#2f7fd8"], [18, -110, "#d8313b"], [-34, -10, "#f2b632"], [36, -18, "#2f7fd8"]].forEach(function (o) {
+      s += '<circle cx="' + o[0] + '" cy="' + o[1] + '" r="6" fill="' + o[2] + '"/>';
+    });
+    s += "</g>";
+    s += '<rect x="230" y="318" width="180" height="30" rx="9" fill="#ffffff" opacity=".28"/><path d="M232 320 Q260 306 300 312 Q340 302 380 312 Q400 308 408 320Z" fill="#fff"/>';
+    for (var i = 0; i < 90; i++) {
+      s += '<circle cx="' + (r() * w).toFixed(1) + '" cy="' + (r() * 300).toFixed(1) + '" r="' + (1 + r() * 2.6).toFixed(1) + '" fill="#fff" opacity="' + (0.5 + r() * 0.5).toFixed(2) + '"/>';
+    }
+    return s + "</svg>";
+  };
+
   ART.legends = function () {
     var w = 640, h = 360, r = rng(41), s = '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="xMidYMid slice"><rect width="' + w + '" height="' + h + '" fill="' + C.bg + '"/>';
     var cols = ["Buffett", "Munger", "Graham", "Lynch", "Druck."], tks = ["NVDA", "MSFT", "AAPL", "META", "INTC", "TSLA", "MU"];
@@ -370,6 +397,23 @@
       ],
       links: [["Try the live demo", "demos/housing.html", true]] },
 
+    { id: "snowdesk", fun: true, art: "snow", chip: "Interactive", live: true, meta: "2026 · macOS app",
+      title: "SnowDesk: Snow on Your Mac",
+      blurb: "A menu-bar app that lets it snow on the desktop, with Santa and a tree to decorate.",
+      tags: ["Swift", "AppKit", "SpriteKit", "Core Graphics", "XCTest", "Canvas"],
+      sum: "I saw a video of snow falling on someone's MacBook and wanted it on mine. SnowDesk lets it snow behind my windows: the snow piles up on window tops and above the Dock, I can roll it into snowmen, and Santa sometimes flies by to drop an ornament on a big tree.",
+      kpis: [["228 KB", "app size"], ["~10%", "CPU after profiling"], ["46", "ornament slots"], ["30", "unit tests"]],
+      cols: [
+        ["How it works", ["A transparent, click-through window per screen sits just above the wallpaper, so the snow stays behind every app.",
+          "Each surface keeps a heightmap: new snow slides downhill until the slope is gentle, so piles form natural mounds.",
+          "Window positions come from the system window list (no screen recording needed); flakes land only on top edges you can see."]],
+        ["Toys", ["Drag a window fast and its snow falls off; swipe the cursor over a pile to scatter it.",
+          "⌥-click the snowy ground to roll the snow there into a snowman with a random hat and scarf.",
+          "Every minute Santa has an 8% chance of flying by and drops a random ornament into a free slot on the tree, which is saved."]],
+        ["Performance", ["Profiling showed SpriteKit re-stroking every pile outline each frame. A fill-only edge cut CPU from ~30% to ~10%."]]
+      ],
+      links: [["Open the demo", "demos/snowdesk.html", true]] },
+
     { id: "primes", fun: true, art: "primes", chip: "Interactive", live: true, meta: "2026 · Number theory",
       title: "Primes in Binary",
       blurb: "Looking for patterns in prime numbers using only their bits.",
@@ -433,8 +477,10 @@
   }).join(""); }
   function drawGrid() {
     grid_.innerHTML = cards(P.filter(function (p) { return !p.fun && !p.tool; }));
-    /* the newest fun project (Primes) goes first */
-    if (funGrid) funGrid.innerHTML = cards(P.filter(function (p) { return p.fun; }).sort(function (a, b) { return (b.id === "primes") - (a.id === "primes"); }));
+    /* the newest fun projects go first */
+    var newest = ["snowdesk", "primes"];
+    var rank = function (p) { var i = newest.indexOf(p.id); return i < 0 ? newest.length : i; };
+    if (funGrid) funGrid.innerHTML = cards(P.filter(function (p) { return p.fun; }).sort(function (a, b) { return rank(a) - rank(b); }));
   }
   drawGrid();
 
