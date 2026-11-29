@@ -18,7 +18,7 @@
     "tools.tr.when": "모의 매매 · 미국 장중 30분마다", "tools.tr.h": "가상 트레이더", "tools.tr.p": "규칙 기반 트레이더 9명이 가상 자금으로 미국 주식을 매매합니다.",
     "tools.radar.when": "2시간마다", "tools.radar.h": "마켓 레이더", "tools.radar.p": "히트맵, 레딧 화제 종목, 이상 옵션 거래, 내부자 매매.",
     "tools.pnl.when": "브라우저에서 실행", "tools.pnl.h": "손익 분석기", "tools.pnl.p": "증권사 거래 내역 파일을 넣으면 실현 손익을 일·주·월 단위로, 달력과 종목별로 보여 줍니다.",
-    "tools.open": "열기",
+    "tools.open": "열기", "tools.cs": "사례 연구",
     "tools.lab.when": "미국 장중 15분마다", "tools.lab.p": "16개 종목을 예측하고, 봉이 마감되면 채점합니다.",
     "tools.earn.when": "3시간마다", "tools.earn.p": "모든 미국 실적 발표 전에 브리핑을 봅니다.",
     "tools.leg.when": "3시간마다", "tools.leg.h": "월가 전설 5인", "tools.leg.p": "투자자 5명의 규칙으로 50개 종목에 사자·중립·팔자를 매깁니다.",
