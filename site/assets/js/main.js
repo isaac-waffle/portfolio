@@ -331,10 +331,10 @@
       ],
       links: [] },
 
-    { id: "radar", fun: true, art: "radar", chip: "AI tool", meta: "2026 · LLM orchestration",
+    { id: "radar", fun: true, art: "radar", chip: "Live demo", live: true, meta: "2026 · LLM orchestration",
       title: "NL Data Job Radar",
       blurb: "Finds Dutch data jobs that can sponsor a visa, then drafts the CV and letter.",
-      tags: ["JavaScript", "LLM (Claude)", "LaTeX", "PDF engine", "Scheduled agents", "Document DB"],
+      tags: ["Python", "JavaScript", "LLM (Claude)", "Public job APIs", "PDF engine", "GitHub Actions"],
       sum: "Job hunting as a non-EU graduate in the Netherlands means one question first: can this employer sponsor me? I automated the filtering, scoring and writing, so my time goes into the applications that can actually work.",
       kpis: [["0–100", "fit score per role"], ["2", "hard visa/salary filters"], ["1 page", "auto-fit CV"], ["v1 → v2", "iterations"]],
       cols: [
@@ -345,9 +345,10 @@
           "I wrote a <b>dependency-free PDF writer in JavaScript</b> (font metrics, word-wrap, auto-shrink to one page) so documents stay selectable and ATS-readable.",
           "A one-click refresh triggers a scheduled cloud agent that re-verifies every posting and searches for new ones."]],
         ["v2", ["Rebuilt the scoring around my updated profile and regenerated every CV and letter, so the tool improved as my experience grew."]],
-        ["Note", ["Contains personal documents, so there is no public demo. Happy to walk through it live."]]
+        ["Public demo", ["A privacy-safe version anyone can use: data roles from the public job boards of 33 employers with a Dutch office, checked daily against the IND register.",
+          "Visitors add their own CV, which never leaves the browser, to score roles, run a CV check, and write a motivation letter with live checks and PDF export. AI rewriting is optional and runs on the visitor's own Anthropic key."]]
       ],
-      links: [] },
+      links: [["Try the live demo", "demos/jobradar.html", true], ["View the code", "https://github.com/isaac-waffle/portfolio/tree/main/jobradar"]] },
 
     { id: "earnings", tool: true, art: "earn", chip: "Live demo", live: true, meta: "2026 · Equity research",
       title: "Earnings Desk",

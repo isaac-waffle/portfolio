@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://api.anthropic.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NL Data Job Radar — Isaac Kim</title>
+<meta name="description" content="Dutch data jobs from public job boards, checked against the IND recognised-sponsor register. Score each role against your CV and fix your CV and motivation letter in the browser.">
+<meta property="og:title" content="NL Data Job Radar — visa-sponsor data jobs in the Netherlands">
+<meta property="og:description" content="Find Dutch data roles at IND-recognised sponsors, score them against your CV, and tailor your CV and motivation letter. Runs in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
+<link rel="stylesheet" href="../assets/css/jobradar.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <a class="back" href="../index.html#work">← Isaac Kim · portfolio</a>
+      <h1><span class="rail" aria-hidden="true"></span>NL Data Job Radar</h1>
+      <p>Data jobs in the Netherlands at employers that can sponsor a work permit. Add your CV to score each role, then tailor your CV and motivation letter for it.</p>
+    </div>
+    <p class="meta" id="meta">Loading jobs…</p>
+  </header>
+
+  <p class="privacy"><b>Private by design.</b> Your CV and letters stay in this browser. Nothing is uploaded to this site. The AI step is optional and runs on your own Anthropic API key, sent straight to Anthropic.</p>
+
+  <section class="bar" aria-label="Your setup">
+    <label class="field">Your visa route
+      <select id="route"></select>
+    </label>
+    <button class="btn" type="button" id="cvBtn">Add my CV</button>
+    <button class="btn" type="button" id="pasteBtn">+ Paste any job</button>
+    <button class="btn ghost" type="button" id="aiBtn">AI: off</button>
+  </section>
+
+  <section class="filters" aria-label="Filters">
+    <input id="q" type="search" placeholder="Search title, company, city or skill" aria-label="Search">
+    <div class="chips" id="fam" role="group" aria-label="Role family"></div>
+    <label class="field inline">Level <select id="level"></select></label>
+    <label class="tick"><input type="checkbox" id="sponsorOnly" checked> IND sponsor only</label>
+    <label class="tick"><input type="checkbox" id="hideDutch"> Hide Dutch-required</label>
+    <label class="tick"><input type="checkbox" id="hideLow"> Hide pay below threshold</label>
+    <label class="field inline">Sort <select id="sort">
+      <option value="fit">Best fit</option><option value="new">Newest</option><option value="company">Company</option>
+    </select></label>
+  </section>
+
+  <div class="split">
+    <section class="list" aria-label="Jobs">
+      <p class="count" id="count"></p>
+      <div id="rows" class="rows"></div>
+    </section>
+    <section id="detail" class="detail" aria-live="polite"></section>
+  </div>
+
+  <footer class="foot">
+    <span id="sourcesLine"></span>
+    <span>Sponsor status from the <a href="https://ind.nl/en/public-register-recognised-sponsors/public-register-work" target="_blank" rel="noopener">IND public register</a>. Salary thresholds: <a href="https://ind.nl/en/required-amounts-income-requirements" target="_blank" rel="noopener">IND income requirements</a>. Not legal advice: confirm with the employer.</span>
+    <button class="linkish" type="button" id="wipe">Delete everything this page stored</button>
+  </footer>
+</div>
+
+<dialog id="cvDlg" aria-labelledby="cvDlgH">
+  <form method="dialog" class="dlg">
+    <h2 id="cvDlgH">Your CV</h2>
+    <p class="hint">Paste the text of your CV, or load a .txt, .md or .pdf file. It is read in this browser and saved only here.</p>
+    <input type="file" id="cvFile" accept=".txt,.md,.pdf,text/plain,application/pdf">
+    <textarea id="cvText" rows="14" placeholder="Name, email, experience, education, skills…"></textarea>
+    <div class="chips small" id="cvSkills"></div>
+    <p class="status" id="cvStatus"></p>
+    <div class="row">
+      <button class="btn primary" value="save" id="cvSave">Save CV</button>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn ghost danger" type="button" id="cvClear">Remove CV</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pasteDlg" aria-labelledby="pasteDlgH">
+  <form method="dialog" class="dlg">
+    <h2 id="pasteDlgH">Paste any job</h2>
+    <p class="hint">For a posting from LinkedIn or anywhere else. It stays in this browser. Check the company yourself on the IND register.</p>
+    <label class="field">Job title <input id="pTitle" required maxlength="140"></label>
+    <label class="field">Company <input id="pCompany" required maxlength="100"></label>
+    <label class="field">Job description <textarea id="pText" rows="10" required minlength="80"></textarea></label>
+    <div class="row">
+      <button class="btn primary" value="add">Add job</button>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="aiDlg" aria-labelledby="aiDlgH">
+  <form method="dialog" class="dlg">
+    <h2 id="aiDlgH">AI rewrite (optional)</h2>
+    <p class="hint">Uses your own key from <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">the Claude Console</a>. Requests go from this browser straight to api.anthropic.com and are billed to your account. A letter costs a few cents. The prompts forbid inventing experience; review every line before you send it.</p>
+    <label class="field">Anthropic API key <input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+    <label class="field">Model <select id="aiModel"></select></label>
+    <label class="tick"><input type="checkbox" id="aiRemember"> Remember the key on this device (otherwise it is forgotten when you close the tab)</label>
+    <div class="row">
+      <button class="btn primary" value="save">Save</button>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn ghost danger" type="button" id="aiForget">Forget key</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../assets/js/jobradar/core.js"></script>
+<script src="../assets/js/jobradar/pdf.js"></script>
+<script type="module" src="../assets/js/jobradar/app.js"></script>
+</body>
+</html>
