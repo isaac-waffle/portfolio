@@ -1,7 +1,8 @@
-"""Shared screen helpers: table state (raw, cleaning steps, joined tables), the code panel, SQLite runner."""
+"""Shared screen helpers: language, table state (raw, cleaning steps, joined tables), the code panel, SQLite runner."""
 from __future__ import annotations
 
 import io
+import os
 import re
 import sqlite3
 from pathlib import Path
@@ -9,14 +10,40 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from dskit import clean
+from dskit import clean, i18n
+from dskit.i18n import tr
 
 NAME_RE = re.compile(r"[^0-9a-zA-Z_]")
+DEFAULT_LANG = os.environ.get("DS_LANG", "ko")  # local hub: Korean; the site sets DS_LANG=en
+VALUE_COLS = ("severity", "kind", "fix")  # data columns whose values are fixed labels worth translating
 
 
 def init():
-    for k, v in {"raw": {}, "steps": {}, "derived": {}, "code": {}, "active": None, "y": None, "X": [], "task": None}.items():
+    defaults = {"raw": {}, "steps": {}, "derived": {}, "code": {}, "active": None, "y": None, "X": [], "task": None,
+                "lang": DEFAULT_LANG}
+    for k, v in defaults.items():
         st.session_state.setdefault(k, v)
+    i18n.set_lang(st.session_state.lang)
+
+
+def language_picker():
+    langs = list(i18n.LANGS)
+    pick = st.radio(tr("Language"), langs, index=langs.index(st.session_state.lang), format_func=i18n.LANGS.get,
+                    horizontal=True, key="lang_pick")
+    if pick != st.session_state.lang:
+        st.session_state.lang = pick
+        st.rerun()
+
+
+def show(df: pd.DataFrame, **kw):
+    """st.dataframe with translated headers and label values; the data itself keeps English keys."""
+    out = df.copy()
+    for c in VALUE_COLS:
+        if c in out.columns:
+            out[c] = out[c].map(lambda v: tr(v) if isinstance(v, str) else v)
+    if "column" in out.columns:  # real column names stay as they are; only the "(all rows)" marker is a label
+        out["column"] = out["column"].replace({"(all rows)": tr("(all rows)")})
+    st.dataframe(out.rename(columns=lambda c: tr(str(c))), hide_index=True, use_container_width=True, **kw)
 
 
 def safe_name(s: str) -> str:
@@ -95,29 +122,30 @@ def remember(step: str, py: str, sql: str):
 
 def code_panel(step: str, py: str, sql: str, runnable: bool = True):
     """Right side: Python and SQL doing exactly what the left side shows."""
+    py, sql = i18n.code_comments(py), i18n.code_comments(sql)
     remember(step, py, sql)
-    st.markdown("**Code**")
+    st.markdown(f"**{tr('Code')}**")
     tp, ts = st.tabs(["Python", "SQL"])
     with tp:
         st.code(py, language="python", line_numbers=True, wrap_lines=True)
     with ts:
         if not sql:
-            st.caption("Python fits this step better than SQL.")
+            st.caption(tr("Python fits this step better than SQL."))
             return
         st.code(sql, language="sql", line_numbers=True, wrap_lines=True)
-        if runnable and st.button("Run this SQL", key=f"run_{step}"):
+        if runnable and st.button(tr("Run this SQL"), key=f"run_{step}"):
             first = sql.split(";")[0] if sql.count(";") > 1 else sql
             try:
                 st.dataframe(run_sql(first.strip().rstrip(";")), height=220, hide_index=True)
                 if sql.count(";") > 1:
-                    st.caption("Ran the first statement only.")
+                    st.caption(tr("Ran the first statement only."))
             except Exception as e:  # e.g. SQL edited by hand; show the reason only
-                st.error(f"SQL error: {e}")
+                st.error(tr("SQL error: {e}", e=e))
 
 
 def need_table() -> str | None:
     if not names():
-        st.info("Load a file or the practice data in step 1 first.")
+        st.info(tr("Load a file or the practice data in step 1 first."))
         return None
     return st.session_state.active
 

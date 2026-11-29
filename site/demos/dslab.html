@@ -65,6 +65,7 @@ async function start() {
     entrypoint: "ds_lab.py",
     files,
     requirements: ["pandas", "numpy", "scikit-learn", "scipy", "statsmodels", "plotly", "openpyxl"],
+    env: { DS_LANG: "en" },
     streamlitConfig: { "theme.primaryColor": "#3b5bdb", "client.toolbarMode": "viewer" },
   }, document.getElementById("app"));
   boot.remove();

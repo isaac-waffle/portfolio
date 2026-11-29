@@ -3,6 +3,7 @@
  "dskit/__init__.py": "dslab/app/dskit/__init__.py",
  "dskit/clean.py": "dslab/app/dskit/clean.py",
  "dskit/codegen.py": "dslab/app/dskit/codegen.py",
+ "dskit/i18n.py": "dslab/app/dskit/i18n.py",
  "dskit/models.py": "dslab/app/dskit/models.py",
  "dskit/profile.py": "dslab/app/dskit/profile.py",
  "dskit/relate.py": "dslab/app/dskit/relate.py",
