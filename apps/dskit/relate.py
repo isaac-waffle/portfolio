@@ -4,6 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from .i18n import tr
 from .profile import CAT, DATE, NUM, kind
 
 TASKS = {"classification": "Classification (predict a 0/1)", "regression": "Regression (predict a number)",
@@ -54,11 +55,11 @@ def ranking(df: pd.DataFrame, y: str, features: list[str]) -> pd.DataFrame:
         k = kind(df[c])
         if k == NUM:
             r = df[c].astype(float).corr(yv)
-            strength, how = (abs(r), f"corr {r:+.2f}") if pd.notna(r) else (0.0, "n/a")
+            strength, how = (abs(r), tr("corr {r:+.2f}", r=r)) if pd.notna(r) else (0.0, tr("n/a"))
         else:
             strength = _eta(df[c], yv)
-            how = f"group gap {strength:.2f}"
-        flag = "possible leak: known only after Y?" if strength > 0.95 else ""
+            how = tr("group gap {s:.2f}", s=strength)
+        flag = tr("possible leak: known only after Y?") if strength > 0.95 else ""
         rows.append({"X": c, "kind": k, "strength": round(strength, 3), "relation": how, "warning": flag})
     out = pd.DataFrame(rows, columns=["X", "kind", "strength", "relation", "warning"])
     return out.sort_values("strength", ascending=False).reset_index(drop=True)
@@ -95,17 +96,17 @@ def control_check(df: pd.DataFrame, y: str, x: str, controls: list[str]) -> dict
     cols = [x] + [c for c in controls if c not in (x, y)]
     d = df[[y] + cols].dropna()
     if len(d) < 20 or kind(d[x]) != NUM:
-        return {"ok": False, "msg": "needs a numeric X and at least 20 rows"}
+        return {"ok": False, "msg": tr("needs a numeric X and at least 20 rows")}
     yv = _as_number(d[y])
     raw = _ols_coef(yv, d[[x]].astype(float), x)
     adj = _ols_coef(yv, _design(d, cols), x) if len(cols) > 1 else raw
     change = (adj - raw) / abs(raw) if raw else 0.0
     if raw and np.sign(adj) != np.sign(raw):
-        verdict = "Sign flipped. A control may be the real driver (Simpson's paradox)."
+        verdict = tr("Sign flipped. A control may be the real driver (Simpson's paradox).")
     elif change < -0.5:
-        verdict = "Shrank by more than half. The controls explain much of it."
+        verdict = tr("Shrank by more than half. The controls explain much of it.")
     elif abs(change) <= 0.2:
-        verdict = "Barely moved. The relation survives controls, which still is not proof of causation."
+        verdict = tr("Barely moved. The relation survives controls, which still is not proof of causation.")
     else:
-        verdict = "Moved somewhat. The controls explain part of it."
+        verdict = tr("Moved somewhat. The controls explain part of it.")
     return {"ok": True, "raw": raw, "adj": adj, "change": change, "n": len(d), "verdict": verdict}

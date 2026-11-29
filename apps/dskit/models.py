@@ -17,6 +17,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from .i18n import tr
 from .profile import NUM, kind
 
 TAB_MODELS = {
@@ -93,17 +94,17 @@ def _reg_metrics(pipe, Xte, yte) -> dict:
 
 def fit_tabular(df: pd.DataFrame, y: str, X: list[str], task: str, model: str, test_size: float = 0.25) -> dict:
     if not X:
-        return {"ok": False, "msg": "pick at least one X"}
+        return {"ok": False, "msg": tr("pick at least one X")}
     d = df[[y] + X].dropna(subset=[y])
     if len(d) < 30:
-        return {"ok": False, "msg": f"only {len(d)} rows, need at least 30"}
+        return {"ok": False, "msg": tr("only {n} rows, need at least 30", n=len(d))}
     strat = d[y] if task == "classification" and d[y].value_counts().min() >= 2 else None
     Xtr, Xte, ytr, yte = train_test_split(d[X], d[y], test_size=test_size, random_state=SEED, stratify=strat)
     try:
         pipe, num, cat = _pipeline(d, X, task, model)
         pipe.fit(Xtr, ytr)
     except Exception as e:  # user data can be anything; show the reason on screen
-        return {"ok": False, "msg": f"training failed: {e}"}
+        return {"ok": False, "msg": tr("training failed: {e}", e=e)}
     metrics = _class_metrics(pipe, Xte, yte) if task == "classification" else _reg_metrics(pipe, Xte, yte)
     pred = pd.DataFrame({"actual": yte.to_numpy(), "predicted": pipe.predict(Xte)})
     return {"ok": True, "metrics": metrics, "importance": _importance(pipe, num, cat), "pred": pred,
@@ -142,13 +143,13 @@ def _forecast(train: pd.Series, steps: int, model: str, freq: str) -> np.ndarray
 
 def fit_timeseries(s: pd.Series, model: str, horizon: int, freq: str = "D") -> dict:
     if len(s) < 2 * horizon + 10:
-        return {"ok": False, "msg": f"only {len(s)} points, need more than twice the horizon ({horizon})"}
+        return {"ok": False, "msg": tr("only {n} points, need more than twice the horizon ({h})", n=len(s), h=horizon)}
     train, test = s.iloc[:-horizon], s.iloc[-horizon:]
     try:
         back = _forecast(train, horizon, model, freq)
         ahead = _forecast(s, horizon, model, freq)
     except Exception as e:  # e.g. the model fails to converge; show the reason on screen
-        return {"ok": False, "msg": f"training failed: {e}"}
+        return {"ok": False, "msg": tr("training failed: {e}", e=e)}
     mae = float(np.mean(np.abs(test.to_numpy() - back)))
     nz = test.to_numpy() != 0
     mape = float(np.mean(np.abs((test.to_numpy()[nz] - back[nz]) / test.to_numpy()[nz]))) if nz.any() else float("nan")

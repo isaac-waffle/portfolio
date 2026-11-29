@@ -4,6 +4,8 @@ from __future__ import annotations
 import pandas as pd
 from pandas.api import types as pt
 
+from .i18n import tr
+
 NUM, CAT, DATE, ID, TEXT = "numeric", "category", "date", "id", "text"
 KINDS = (NUM, CAT, DATE, ID, TEXT)
 
@@ -62,25 +64,25 @@ def _column_issues(df: pd.DataFrame, c: str) -> list[dict]:
     s, k, out = df[c], kind(df[c]), []
     miss = s.isna().mean()
     if miss > 0:
-        out.append(_issue("high" if miss > 0.3 else "medium", c, f"{miss:.1%} missing",
+        out.append(_issue("high" if miss > 0.3 else "medium", c, tr("{p:.1%} missing", p=miss),
                           "drop column" if miss > 0.5 else ("fill median" if k == NUM else "fill mode")))
     if s.nunique(dropna=True) <= 1:
-        out.append(_issue("medium", c, "only one value, carries no information", "drop column"))
+        out.append(_issue("medium", c, tr("only one value, carries no information"), "drop column"))
     if k == NUM:
         lo, hi = iqr_bounds(s.dropna())
         n_out = int(((s < lo) | (s > hi)).sum())
         if n_out and n_out <= 0.05 * len(s.dropna()):
-            out.append(_issue("medium", c, f"{n_out} outliers (outside {lo:,.1f} – {hi:,.1f})", "clip to IQR"))
+            out.append(_issue("medium", c, tr("{n} outliers (outside {lo:,.1f} – {hi:,.1f})", n=n_out, lo=lo, hi=hi), "clip to IQR"))
         elif n_out:
-            out.append(_issue("low", c, f"{n_out / len(s.dropna()):.0%} outside IQR, likely several clusters rather than outliers",
+            out.append(_issue("low", c, tr("{p:.0%} outside IQR, likely several clusters rather than outliers", p=n_out / len(s.dropna())),
                               "check a chart"))
         if (s < 0).any() and (s.dropna() >= 0).mean() > 0.95:
-            out.append(_issue("medium", c, f"{int((s < 0).sum())} negative values in a mostly positive column",
+            out.append(_issue("medium", c, tr("{n} negative values in a mostly positive column", n=int((s < 0).sum())),
                               "drop negative rows"))
     if k == DATE and not pt.is_datetime64_any_dtype(s):
-        out.append(_issue("low", c, "dates stored as text", "convert to date"))
+        out.append(_issue("low", c, tr("dates stored as text"), "convert to date"))
     if k == TEXT and s.nunique() > 0.9 * len(s.dropna()):
-        out.append(_issue("low", c, "almost every value is different, hard to use in a model", "drop column"))
+        out.append(_issue("low", c, tr("almost every value is different, hard to use in a model"), "drop column"))
     return out
 
 
@@ -88,11 +90,11 @@ def issues(df: pd.DataFrame, key: str | None = None) -> pd.DataFrame:
     out = []
     n_dup = int(df.duplicated().sum())
     if n_dup:
-        out.append(_issue("high", "(all rows)", f"{n_dup} exact duplicate rows", "drop duplicates"))
+        out.append(_issue("high", "(all rows)", tr("{n} exact duplicate rows", n=n_dup), "drop duplicates"))
     if key and key in df.columns:
         n_key = int(df[key].duplicated().sum())
         if n_key > n_dup:
-            out.append(_issue("high", key, f"{n_key} rows share a key (with different content)", "dedupe by key"))
+            out.append(_issue("high", key, tr("{n} rows share a key (with different content)", n=n_key), "dedupe by key"))
     for c in df.columns:
         out.extend(_column_issues(df, c))
     order = {"high": 0, "medium": 1, "low": 2}

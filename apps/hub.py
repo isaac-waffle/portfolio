@@ -46,7 +46,7 @@ LOCAL = [
          cmd=[PYTHON, "apps/legends.py"]),
     dict(key="radar", name="마켓 레이더", port=8505, icon="radar", color="#ff2d55", tab="레이더",
          cmd=[PYTHON, "apps/radar.py"]),
-    dict(key="dslab", name="DS Template", port=8506, icon="magnifier", color="#30b0c7",
+    dict(key="dslab", name="데이터 분석 템플릿", port=8506, icon="magnifier", color="#30b0c7",
          cmd=[STREAMLIT, "run", "apps/ds_lab.py"]),
     dict(key="forecast", name="SI Forecast Desk", port=8765, icon="crystal", color="#af52de", tab="예측",
          cmd=["zsh", "start_live.sh"], stop=["zsh", "stop_live.sh"], cwd=FORECAST, wait=120),
@@ -255,7 +255,7 @@ def radar_info() -> str:
 def local() -> dict:
     sub = {"traders": traders_info(), "legends": legends_info(), "radar": radar_info(), "trading": trading_info(), "earnings": _cache["earn"] or "미국 어닝 캘린더 · 종목별 분석",
            "forecast": forecast_info(), "site": "site/ 폴더를 내 컴퓨터에서 미리 보기",
-           "dslab": "Load, clean, join and model, with Python and SQL side by side"}
+           "dslab": "불러오기·정리·연결·모델까지, Python과 SQL 코드를 옆에 두고"}
     apps = [dict(key=a["key"], name=a["name"], port=a["port"], icon=a["icon"], color=a["color"],
                  up=is_up(a["port"]), sub=sub.get(a["key"], ""), tab=a.get("tab", ""), path=a.get("path", ""),
                  ok=a.get("cwd", ROOT).exists()) for a in LOCAL]
@@ -431,7 +431,7 @@ async function post(path, btn){
 
 function drawLocal(){
   const stocks = L.apps.filter(a => a.tab);
-  document.getElementById('apps').innerHTML = row(icon('stocks'), '주식 데스크', `한 창에서 탭으로 — ${stocks.map(a => a.tab).join(' · ')}`,
+  document.getElementById('apps').innerHTML = row(icon('stocks'), '주식 데스크', `한 창에서 탭으로: ${stocks.map(a => a.tab).join(' · ')}`,
     status(stocks.some(a => a.up) ? 'ok' : '', `${stocks.filter(a => a.up).length}/${stocks.length} 실행 중`),
     `<a class="btn primary" href="/stocks">열기</a>`) + L.apps.map(a => row(icon(a.icon), a.name, a.sub,
     status(a.up ? 'ok' : '', a.up ? '실행 중' : '꺼짐'),
@@ -453,7 +453,7 @@ function drawRemote(){
     r.url ? go(r.url, 'GitHub') : '')).join('');
   const stale = R.repos.filter(r => r.stale).map(r => r.name);
   document.getElementById('foot').textContent = stale.length ?
-    `2년 넘게 변경 없는 저장소 ${stale.length}개 (${stale.join(', ')}) — 쓰지 않으면 GitHub에서 보관(Archive) 처리하면 목록이 깔끔해집니다.` : '';
+    `2년 넘게 변경 없는 저장소 ${stale.length}개 (${stale.join(', ')}). 쓰지 않으면 GitHub에서 보관(Archive) 처리하면 목록이 깔끔해집니다.` : '';
   drawSummary();
 }
 
