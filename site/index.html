@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=23">
-<link rel="stylesheet" href="assets/css/home.css?v=6">
+<link rel="stylesheet" href="assets/css/style.css?v=24">
+<link rel="stylesheet" href="assets/css/home.css?v=7">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LF9100HZBE"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-LF9100HZBE');</script>
 </head>
@@ -39,7 +39,7 @@
     <div class="nav-end">
       <div class="lang" role="group" aria-label="Language">
         <button type="button" id="lang-en" aria-pressed="true">EN</button>
-        <button type="button" id="lang-ko" aria-pressed="false">한국어</button>
+        <button type="button" id="lang-ko" aria-pressed="false">Korean</button>
       </div>
       <a class="cta" href="#contact" data-i18n="nav.contact">Contact</a>
       <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
@@ -87,16 +87,9 @@
     <div class="wrap">
       <div class="sec-row">
         <h2 data-i18n="fun.h">Fun projects</h2>
-        <p data-i18n="fun.p">Side quests driven by curiosity. Everything runs in your browser.</p>
+        <p data-i18n="fun.p">Side projects built for fun. Select one for the details.</p>
       </div>
-      <div class="tool-grid">
-        <a class="tool" href="demos/primes.html">
-          <span class="tool-top"><span class="dot off"></span><span data-i18n="fun.pr.when">Interactive · runs in your browser</span></span>
-          <h3 data-i18n="fun.pr.h">Primes in Binary</h3>
-          <p data-i18n="fun.pr.p">Hunting for patterns in prime numbers using only their bits: spirals, primes as corners of a 20-dimensional cube, zero/one grids and a race between …01 and …11. Every pattern is tested against random fake primes.</p>
-          <span class="go" data-i18n="tools.open">Open</span>
-        </a>
-      </div>
+      <div class="work-grid" id="funGrid"></div>
     </div>
   </section>
 
@@ -104,45 +97,39 @@
     <div class="wrap">
       <div class="sec-row">
         <h2 data-i18n="tools.h">Stock tools</h2>
-        <p data-i18n="tools.p">Virtual Traders runs on my own machine and four tools update themselves in the cloud. The P&amp;L Analyzer runs entirely in your browser.</p>
+        <p data-i18n="tools.p">Live tools that update themselves.</p>
       </div>
       <div class="tool-grid">
         <a class="tool" href="demos/traders.html">
           <span class="tool-top"><span class="dot"></span><span data-i18n="tools.tr.when">Paper trading · every 30 min in US market hours</span></span>
           <h3 data-i18n="tools.tr.h">Virtual Traders</h3>
-          <p data-i18n="tools.tr.p">Nine rule-based traders, each with its own backtested strategy, trade US stocks with simulated money. One mirrors the multi-strategy desk I run on an Alpaca paper account.</p>
+          <p data-i18n="tools.tr.p">Nine rule-based traders trade US stocks with simulated money.</p>
           <span class="tool-live" id="trLive" hidden></span>
           <span class="go" data-i18n="tools.open">Open</span>
         </a>
         <a class="tool" href="lab.html">
           <span class="tool-top"><span class="dot"></span><span data-i18n="tools.lab.when">Every 15 min in US market hours</span></span>
           <h3>Forecast Lab</h3>
-          <p data-i18n="tools.lab.p">Next-5-minute, next-hour and next-session forecasts for 16 stocks, each one scored in public once its bar closes.</p>
+          <p data-i18n="tools.lab.p">Forecasts for 16 stocks, each scored once its bar closes.</p>
           <span class="go" data-i18n="tools.open">Open</span>
         </a>
         <a class="tool" href="demos/earnings.html">
           <span class="tool-top"><span class="dot"></span><span data-i18n="tools.earn.when">Every 3 hours</span></span>
           <h3>Earnings Desk</h3>
-          <p data-i18n="tools.earn.p">Every upcoming US earnings report, with a pre-earnings brief per company: past reactions, expected move and context.</p>
+          <p data-i18n="tools.earn.p">A brief before every US earnings report.</p>
           <span class="go" data-i18n="tools.open">Open</span>
         </a>
         <a class="tool" href="demos/legends.html">
           <span class="tool-top"><span class="dot"></span><span data-i18n="tools.leg.when">Every 3 hours</span></span>
           <h3 data-i18n="tools.leg.h">Wall Street Legends</h3>
-          <p data-i18n="tools.leg.p">Buffett, Munger, Graham, Lynch and Druckenmiller as explicit rules: buy, hold or sell for 50 stocks, with the reasons.</p>
+          <p data-i18n="tools.leg.p">Five investors' rules: buy, hold or sell for 50 stocks.</p>
           <span class="tool-live" id="legLive" hidden></span>
           <span class="go" data-i18n="tools.open">Open</span>
         </a>
         <a class="tool" href="demos/radar.html">
           <span class="tool-top"><span class="dot"></span><span data-i18n="tools.radar.when">Every 2 hours</span></span>
           <h3 data-i18n="tools.radar.h">Market Radar</h3>
-          <p data-i18n="tools.radar.p">A heatmap, Reddit's most-mentioned tickers, unusual options volume and insider trades for the watchlist.</p>
-          <span class="go" data-i18n="tools.open">Open</span>
-        </a>
-        <a class="tool" href="demos/pnl.html">
-          <span class="tool-top"><span class="dot off"></span><span data-i18n="tools.pnl.when">Runs in your browser</span></span>
-          <h3 data-i18n="tools.pnl.h">P&amp;L Analyzer</h3>
-          <p data-i18n="tools.pnl.p">Drop in a broker export and see realised profit and loss by day, week and month, on a calendar and per stock.</p>
+          <p data-i18n="tools.radar.p">Heatmap, Reddit buzz, unusual options and insider trades.</p>
           <span class="go" data-i18n="tools.open">Open</span>
         </a>
       </div>
@@ -239,7 +226,7 @@
 <dialog class="case" id="caseDlg" aria-labelledby="caseTitle"></dialog>
 
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});</script>
-<script src="assets/js/i18n.js?v=5"></script>
-<script src="assets/js/main.js?v=23"></script>
+<script src="assets/js/i18n.js?v=6"></script>
+<script src="assets/js/main.js?v=25"></script>
 </body>
 </html>

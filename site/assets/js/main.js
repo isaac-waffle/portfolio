@@ -187,6 +187,23 @@
     }
   };
 
+  /* Primes in Binary: the primes below 100 as columns of bits, the always-1 last bit in green. */
+  ART.primes = function () {
+    var w = 640, h = 360, bits = 7, cell = 21, gap = 3, x0 = 26, y0 = 78, n = 0, col = 0;
+    var s = '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="xMidYMid slice"><rect width="' + w + '" height="' + h + '" fill="' + C.bg + '"/>';
+    for (var v = 2; col < 25 && v < 128; v++) {
+      var isP = true;
+      for (var d = 2; d * d <= v; d++) if (v % d === 0) { isP = false; break; }
+      if (!isP) continue;
+      for (var b = 0; b < bits; b++) {
+        var on = (v >> b) & 1, x = x0 + col * (cell + gap), y = y0 + (bits - 1 - b) * (cell + gap);
+        s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + cell + '" height="' + cell + '" rx="2" fill="' + (on ? (b === 0 ? C.up : C.acc) : C.line2) + '" opacity="' + (on ? 0.9 : 0.6) + '"/>';
+      }
+      col++; n++;
+    }
+    return s + '<text x="' + x0 + '" y="' + (y0 + bits * (cell + gap) + 26) + '" fill="' + C.ink3 + '" font-size="13" font-family="ui-monospace,monospace">2 = 10 · 3 = 11 · 5 = 101 · 7 = 111 · …</text></svg>';
+  };
+
   ART.legends = function () {
     var w = 640, h = 360, r = rng(41), s = '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="xMidYMid slice"><rect width="' + w + '" height="' + h + '" fill="' + C.bg + '"/>';
     var cols = ["Buffett", "Munger", "Graham", "Lynch", "Druck."], tks = ["NVDA", "MSFT", "AAPL", "META", "INTC", "TSLA", "MU"];
@@ -206,9 +223,9 @@
 
   /* ---------- project content ---------- */
   var P = [
-    { id: "lab", art: "lab", chip: "Live", live: true, meta: "2026 · Forecasting · MLOps",
+    { id: "lab", art: "lab", chip: "Live", live: true, meta: "2026 · Forecasting",
       title: "Live Stock Forecast Lab",
-      blurb: "A scheduled cloud pipeline that publishes next-5-minute, next-hour and next-session forecasts for 16 stocks, then grades every forecast against what the market actually did.",
+      blurb: "Cloud forecasts for 16 stocks, each one scored in public.",
       tags: ["Python", "scikit-learn", "Walk-forward", "GitHub Actions", "Static JSON API"],
       sum: "Most stock “predictions” online are never scored. This one runs unattended in the cloud, validates without look-ahead, and keeps a public forward-test record.",
       kpis: [["16", "stocks"], ["3", "horizons"], ["15 min", "refresh"], ["100%", "forecasts scored"]],
@@ -226,9 +243,9 @@
       ],
       links: [["Open the live lab", "lab.html", true], ["View the code", "https://github.com/isaac-waffle/portfolio/tree/main/forecast"]] },
 
-    { id: "study", art: "study", chip: "Research", meta: "2026 · Quant research · 15-year backtest",
+    { id: "study", art: "study", chip: "Research", meta: "2026 · Quant research",
       title: "Machine vs. Human: Can ML Out-Forecast Trading Rules?",
-      blurb: "A look-ahead-free test of 11 models against the rules of thumb traders use, across 16 stocks and five horizons, from one minute to one day, over 15 years.",
+      blurb: "11 models vs. traders' rules of thumb over 15 years, with no look-ahead.",
       tags: ["LightGBM", "XGBoost", "LSTM", "ARIMA", "Multiple testing", "HAC"],
       sum: "A fair fight between machine-learned forecasts and the heuristics people actually trade on, judged by hit rate, statistical significance and, the part that matters, profit after costs.",
       kpis: [["43,345", "daily forecasts"], ["3,706", "trading days"], ["11", "models"], ["40", "tests audited"]],
@@ -247,9 +264,9 @@
       ],
       links: [] },
 
-    { id: "desk", art: "desk", chip: "Real-time", meta: "2026 · Streaming · 8 models × 5 horizons",
+    { id: "desk", art: "desk", chip: "Real-time", meta: "2026 · Streaming",
       title: "Real-Time Intraday Forecast Desk",
-      blurb: "The live counterpart of the study: predicts the next 1m / 5m / 30m / 1h / 1d bar with eight models, streams quotes every second, and scores itself as it goes.",
+      blurb: "Eight models predict the next bar live and score themselves.",
       tags: ["PyTorch", "LightGBM", "GARCH", "Order flow", "PWA"],
       sum: "A local trading-desk system for testing ideas live before believing them. It is analysis only and never places orders.",
       kpis: [["8", "models per horizon"], ["5", "horizons"], ["1 s", "quote stream"], ["400", "bars for range calibration"]],
@@ -266,9 +283,9 @@
       ],
       links: [] },
 
-    { id: "radar", art: "radar", chip: "AI tool", meta: "2026 · LLM orchestration · Two iterations",
+    { id: "radar", fun: true, art: "radar", chip: "AI tool", meta: "2026 · LLM orchestration",
       title: "NL Data Job Radar",
-      blurb: "An AI-assisted job-search pipeline for the Dutch market: it finds data roles, filters them against visa-sponsorship and salary rules, scores the fit, and drafts a tailored CV and motivation letter for each match.",
+      blurb: "Finds Dutch data jobs that can sponsor a visa, then drafts the CV and letter.",
       tags: ["JavaScript", "LLM (Claude)", "LaTeX", "PDF engine", "Scheduled agents", "Document DB"],
       sum: "Job hunting as a non-EU graduate in the Netherlands means one question first: can this employer sponsor me? I automated the filtering, scoring and writing, so my time goes into the applications that can actually work.",
       kpis: [["0–100", "fit score per role"], ["2", "hard visa/salary filters"], ["1 page", "auto-fit CV"], ["v1 → v2", "iterations"]],
@@ -284,9 +301,9 @@
       ],
       links: [] },
 
-    { id: "earnings", art: "earn", chip: "Live demo", live: true, meta: "2026 · Equity research · Scheduled data API",
+    { id: "earnings", art: "earn", chip: "Live demo", live: true, meta: "2026 · Equity research",
       title: "Earnings Desk",
-      blurb: "Every upcoming US earnings report for a 50-stock watchlist and the whole market, with a full pre-earnings brief per company in English or Korean.",
+      blurb: "A pre-earnings brief for every upcoming US report.",
       tags: ["Python", "yfinance", "Options data", "GitHub Actions", "SVG charts", "i18n"],
       sum: "Before an earnings report I want the same eight answers every time: what the company does, where the stock stands, how it reacted before, and how big a move the market expects. This puts them on one page.",
       kpis: [["1,000+", "reports on the calendar"], ["50", "watchlist names"], ["8", "sections per company"], ["2", "languages"]],
@@ -302,9 +319,9 @@
       ],
       links: [["Try the live demo", "demos/earnings.html", true], ["View the code", "https://github.com/isaac-waffle/portfolio/tree/main/earnings"]] },
 
-    { id: "legends", art: "legends", chip: "Live demo", live: true, meta: "2026 · Equity research · Rule engine",
+    { id: "legends", art: "legends", chip: "Live demo", live: true, meta: "2026 · Equity research",
       title: "Wall Street Legends",
-      blurb: "Five famous investors' published criteria as explicit scoring rules, applied to a 50-stock watchlist: buy, hold or sell, with the numbers behind each call.",
+      blurb: "Five famous investors' rules applied to 50 stocks.",
       tags: ["Python", "yfinance", "Rule engine", "GitHub Actions", "Static JSON API", "i18n"],
       sum: "When a stock drops I want several disciplined second opinions, not one. Instead of asking a language model to role-play, I wrote each investor's criteria as a small scoring function, so every verdict is reproducible and traceable to a number.",
       kpis: [["5", "investor rule sets"], ["50", "stocks scored"], ["3 h", "refresh"], ["0", "LLM calls"]],
@@ -322,9 +339,9 @@
       ],
       links: [["Try the live demo", "demos/legends.html", true], ["View the code", "https://github.com/isaac-waffle/portfolio/blob/main/apps/legends.py"]] },
 
-    { id: "pnl", art: "pnl", chip: "Live demo", live: true, meta: "2026 · Finance tooling · Client-side",
+    { id: "pnl", fun: true, art: "pnl", chip: "Live demo", live: true, meta: "2026 · Finance tooling",
       title: "DEGIRO P&L Analyzer",
-      blurb: "Drop in a brokerage transaction export and get realised profit and loss by day, week, month and stock, computed entirely in your browser.",
+      blurb: "Realised profit and loss from a broker export, in your browser.",
       tags: ["JavaScript", "FIFO accounting", "SVG charts", "CSV parsing", "Privacy by design"],
       sum: "My broker shows positions, not a clear history of what I actually earned. This tool turns the raw export into the view I wanted, without the data ever leaving the device.",
       kpis: [["FIFO", "lot matching"], ["4", "time views"], ["0", "bytes uploaded"]],
@@ -338,9 +355,9 @@
       ],
       links: [["Try the live demo", "demos/pnl.html", true]] },
 
-    { id: "housing", art: "housing", chip: "Live demo", live: true, meta: "2026 · Trust & safety · Rule engine + LLM",
+    { id: "housing", fun: true, art: "housing", chip: "Live demo", live: true, meta: "2026 · Trust & safety",
       title: "Woning Scout: Safe Housing Search NL",
-      blurb: "Search only trusted Dutch housing platforms, and screen any listing or landlord message for the patterns behind rental scams.",
+      blurb: "Search trusted Dutch housing sites and screen listings for scams.",
       tags: ["JavaScript", "Rule engine", "Regex NLP", "SVG map", "LLM second opinion"],
       sum: "Rental scams are a known hazard of moving to Amsterdam. I turned the warning signs into a filter that anyone can run before sending a deposit.",
       kpis: [["8", "scam-signal families"], ["14", "cities"], ["5", "trusted platforms"]],
@@ -353,9 +370,24 @@
       ],
       links: [["Try the live demo", "demos/housing.html", true]] },
 
-    { id: "thesis", art: "thesis", chip: "Publication", meta: "2024 · BSc thesis · Cum laude",
+    { id: "primes", fun: true, art: "primes", chip: "Interactive", live: true, meta: "2026 · Number theory",
+      title: "Primes in Binary",
+      blurb: "Looking for patterns in prime numbers using only their bits.",
+      tags: ["JavaScript", "Canvas", "Sieve of Eratosthenes", "Hypothesis testing"],
+      sum: "Can you see a pattern in the primes if you only look at their bits? I drew them as spirals, as corners of a 20-dimensional cube and as zero/one grids, and checked every pattern against random fake primes.",
+      kpis: [["4.2M", "numbers sieved"], ["7", "interactive charts"], ["1", "prime-specific pattern"]],
+      cols: [
+        ["Ideas", ["Every bit is an axis: a k-bit number is a corner of a k-dimensional cube.",
+          "Place each prime at (number of 0s, number of 1s) and count."]],
+        ["Findings", ["Small-prime rules show up as forbidden layers, e.g. the alternating bit sum for 3.",
+          "Primes with an odd number of 1s are more common, but only through the mod-3 rule.",
+          "Primes ending …11 lead those ending …01 99.88% of the time (Chebyshev's bias); fake primes don't."]]
+      ],
+      links: [["Open the project", "demos/primes.html", true]] },
+
+    { id: "thesis", art: "thesis", chip: "Publication", meta: "2024 · BSc thesis",
       title: "Explainable AI vs. Econometric Partial Effects",
-      blurb: "Do model-agnostic explanation methods recover what econometrics already knows? A comparison of Accumulated Local Effects from ML models with classical partial effects.",
+      blurb: "Do XAI methods recover classical econometric partial effects?",
       tags: ["Econometrics", "Explainable AI", "ALE", "Machine learning", "R / Python"],
       sum: "Black-box models predict well but say little. Econometric models explain but can be rigid. My thesis asks whether XAI can put the two on common ground.",
       cols: [
@@ -369,7 +401,7 @@
 
     { id: "waze", art: "waze", chip: "Capstone", meta: "2025 · Google Advanced Data Analytics",
       title: "Waze User Churn Classification",
-      blurb: "End-to-end churn modelling for a navigation app: EDA, hypothesis testing, then decision tree, random forest and XGBoost classifiers.",
+      blurb: "Predicting churn for a navigation app with tree models.",
       tags: ["Python", "pandas", "scikit-learn", "XGBoost", "Hypothesis testing"],
       sum: "Capstone for the Google Advanced Data Analytics certificate: identify which users are likely to churn so the product team can intervene.",
       cols: [
@@ -392,12 +424,18 @@
       kpis: p.kpis && p.kpis.map(function (x, i) { return [x[0], k.kpis[i]]; }), cols: k.cols,
       links: p.links.map(function (l, i) { return [k.links[i], l[1], l[2], l[3]]; }) };
   }
-  function drawGrid() { grid_.innerHTML = P.map(loc).map(function (p) {
+  var funGrid = $("#funGrid");
+  function cards(list) { return list.map(loc).map(function (p) {
     return '<button type="button" class="proj reveal ' + (p.size || "") + '" data-p="' + p.id + '" aria-haspopup="dialog">' +
       '<div class="vis"><span class="chip' + (p.live ? " live" : "") + '">' + (p.live ? '<span class="dot"></span>' : "") + esc(p.chip) + "</span>" + ART[p.art]() + "</div>" +
       '<div class="body"><div class="meta">' + esc(p.meta) + "</div><h3>" + esc(p.title) + "</h3><p>" + esc(p.blurb) + "</p>" +
       '<span class="more">Read case study ' + arrow + "</span></div></button>";
   }).join(""); }
+  function drawGrid() {
+    grid_.innerHTML = cards(P.filter(function (p) { return !p.fun; }));
+    /* the newest fun project (Primes) goes first */
+    if (funGrid) funGrid.innerHTML = cards(P.filter(function (p) { return p.fun; }).sort(function (a, b) { return (b.id === "primes") - (a.id === "primes"); }));
+  }
   drawGrid();
 
   var dlg = $("#caseDlg");
@@ -418,7 +456,7 @@
     if (id === "lab" && window.labSummary) { var el = dlg.querySelector("[data-lab-summary]"); if (el) el.innerHTML = window.labSummary(); }
     dlg.showModal(); dlg.scrollTop = 0;
   }
-  grid_.addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (b) openCase(b.getAttribute("data-p")); });
+  [grid_, funGrid].forEach(function (g) { if (g) g.addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (b) openCase(b.getAttribute("data-p")); }); });
   document.querySelectorAll("dialog.case").forEach(function (d) {
     d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
   });

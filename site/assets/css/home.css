@@ -94,14 +94,14 @@ html:lang(ko) .home{word-break:keep-all}
 @media (max-width:620px){.tool-grid{grid-template-columns:1fr}}
 
 /* work */
-.home #work .work-grid{gap:16px}
-.home #work .proj,.home #work .proj.wide{background:#fff;border:1px solid var(--line);border-radius:var(--r);transition:border-color .2s,box-shadow .2s}
-.home #work .proj:hover{background:#fff;border-color:var(--ink-4);transform:none;box-shadow:0 8px 24px -16px rgba(15,23,42,.35)}
-.home #work .proj .vis,.home #work .proj.wide .vis{background:var(--panel-2);border-bottom:1px solid var(--line)}
-.home #work .proj .body{padding:16px 20px 20px}
-.home #work .proj .meta{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-4)}
-.home #work .proj h3{font-weight:700;font-size:17px;letter-spacing:-.015em;line-height:1.3}
-.home #work .proj p{font-size:14px;color:var(--ink-3);line-height:1.55;-webkit-line-clamp:3}
+.home :is(#work,#fun) .work-grid{gap:16px}
+.home :is(#work,#fun) .proj,.home :is(#work,#fun) .proj.wide{background:#fff;border:1px solid var(--line);border-radius:var(--r);transition:border-color .2s,box-shadow .2s}
+.home :is(#work,#fun) .proj:hover{background:#fff;border-color:var(--ink-4);transform:none;box-shadow:0 8px 24px -16px rgba(15,23,42,.35)}
+.home :is(#work,#fun) .proj .vis,.home :is(#work,#fun) .proj.wide .vis{background:var(--panel-2);border-bottom:1px solid var(--line)}
+.home :is(#work,#fun) .proj .body{padding:16px 20px 20px}
+.home :is(#work,#fun) .proj .meta{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-4)}
+.home :is(#work,#fun) .proj h3{font-weight:700;font-size:17px;letter-spacing:-.015em;line-height:1.3}
+.home :is(#work,#fun) .proj p{font-size:14px;color:var(--ink-3);line-height:1.55;-webkit-line-clamp:3}
 .home .chip{border-radius:6px;background:rgba(255,255,255,.95);color:var(--ink-2);box-shadow:0 0 0 1px var(--line)}
 .home .chip.live{color:var(--up)}
 .home .tags span{border-radius:6px;background:var(--panel-2);box-shadow:none;color:var(--ink-2)}

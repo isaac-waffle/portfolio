@@ -351,18 +351,18 @@ footer a:hover{text-decoration:underline}
 .sec-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
 .sec-row h2{font-size:clamp(30px,3.6vw,40px);font-weight:700;letter-spacing:-.04em;margin:0}
 .sec-row p{margin:0;color:var(--ink-3);font-size:15px}
-#work .work-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-#work .proj,#work .proj.wide{grid-column:auto;border-radius:22px;background:var(--bg-2)}
-#work .proj:hover{transform:translateY(-3px);box-shadow:none;background:var(--panel-2)}
-#work .proj .vis,#work .proj.wide .vis{aspect-ratio:16/10;background:var(--bg-2)}
-#work .proj .vis .chip{left:14px;top:12px}
-#work .proj .body{padding:2px 20px 20px;gap:6px}
-#work .proj h3{font-size:19px;letter-spacing:-.025em}
-#work .proj p{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#work .proj .meta{font-size:12px}
-#work .proj .more{display:none}
-@media (max-width:900px){#work .work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#work .work-grid > .proj:last-child:nth-child(odd){grid-column:1 / -1}}
-@media (max-width:560px){#work .work-grid{grid-template-columns:1fr}}
+:is(#work,#fun) .work-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+:is(#work,#fun) .proj,:is(#work,#fun) .proj.wide{grid-column:auto;border-radius:22px;background:var(--bg-2)}
+:is(#work,#fun) .proj:hover{transform:translateY(-3px);box-shadow:none;background:var(--panel-2)}
+:is(#work,#fun) .proj .vis,:is(#work,#fun) .proj.wide .vis{aspect-ratio:16/10;background:var(--bg-2)}
+:is(#work,#fun) .proj .vis .chip{left:14px;top:12px}
+:is(#work,#fun) .proj .body{padding:2px 20px 20px;gap:6px}
+:is(#work,#fun) .proj h3{font-size:19px;letter-spacing:-.025em}
+:is(#work,#fun) .proj p{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+:is(#work,#fun) .proj .meta{font-size:12px}
+:is(#work,#fun) .proj .more{display:none}
+@media (max-width:900px){:is(#work,#fun) .work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}:is(#work,#fun) .work-grid > .proj:last-child:nth-child(odd){grid-column:1 / -1}}
+@media (max-width:560px){:is(#work,#fun) .work-grid{grid-template-columns:1fr}}
 .xp{display:flex;flex-direction:column}
 .xp-row{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1.6fr);gap:8px 28px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline}
 .xp-row:last-child{border-bottom:0}
