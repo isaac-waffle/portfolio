@@ -1,4 +1,4 @@
-"""Steps ①–④ — load, inspect, clean, join."""
+"""Steps 1 to 4: load, inspect, clean, join."""
 from __future__ import annotations
 
 import plotly.express as px
@@ -13,12 +13,12 @@ HOW = {"left": "LEFT (keep all left rows)", "inner": "INNER (matches only)", "ou
 
 
 def load():
-    st.header("① Load data")
-    st.caption("CSV, Excel, parquet — several at once. No data handy? Use the practice set (customers, orders, daily sales).")
+    st.header("Load data")
+    st.caption("CSV, Excel or parquet, several at once. No data handy? Use the practice set (customers, orders, daily sales).")
     left, right = st.columns([LEFT, RIGHT], gap="large")
     with left:
         a, b = st.columns([1, 2])
-        if a.button("🧪 Load practice data", type="primary", use_container_width=True):
+        if a.button("Load practice data", type="primary", use_container_width=True):
             for n, df in samples.all_samples().items():
                 C.add_raw(n, df)
             st.session_state.active = "customers"
@@ -30,7 +30,7 @@ def load():
             if n not in st.session_state.raw:
                 try:
                     C.add_raw(n, C.read_file(f))
-                except Exception as e:  # broken file — say which one
+                except Exception as e:  # broken file; say which one
                     st.error(f"Could not read {f.name}: {e}")
         if not C.names():
             return
@@ -38,9 +38,9 @@ def load():
                        "cleaning steps": len(C.steps_of(n)), "type": "joined" if n in st.session_state.derived else "raw"}
                       for n in C.names()], hide_index=True, use_container_width=True)
         t = st.session_state.active
-        st.markdown(f"**{t}** — first 10 rows")
+        st.markdown(f"**{t}**, first 10 rows")
         st.dataframe(C.table(t).head(10), use_container_width=True)
-        with st.expander("✍️ Query with SQL (optionally save the result as a new table)"):
+        with st.expander("Query with SQL (optionally save the result as a new table)"):
             q = st.text_area("SQL", f"SELECT * FROM {t} LIMIT 20", height=110)
             new = st.text_input("New table name (leave empty to not save)", "")
             if st.button("Run"):
@@ -61,7 +61,7 @@ def inspect():
     t = C.need_table()
     if not t:
         return
-    st.header("② Inspect · find problems")
+    st.header("Inspect")
     df = C.table(t)
     key = profile.guess_key(df)
     left, right = st.columns([LEFT, RIGHT], gap="large")
@@ -69,12 +69,12 @@ def inspect():
         C.kpis([("Rows", f"{len(df):,}"), ("Columns", str(df.shape[1])), ("Duplicate rows", f"{int(df.duplicated().sum()):,}"),
                 ("Blank cells", f"{int(df.isna().sum().sum()):,}")])
         iss = profile.issues(df, key)
-        st.subheader("🚩 Problems")
+        st.subheader("Problems")
         if iss.empty:
             st.success("Nothing stands out")
         else:
             st.dataframe(iss, hide_index=True, use_container_width=True)
-            st.caption("→ In ③ Clean, 'Add suggested steps' fixes these in one click.")
+            st.caption("Step 3 can fix these in one click with 'Add suggested steps'.")
         st.subheader("Column by column")
         st.dataframe(profile.overview(df), hide_index=True, use_container_width=True)
         nums = [c for c in df.columns if profile.kind(df[c]) == profile.NUM]
@@ -99,7 +99,7 @@ def tidy():
     t = C.need_table()
     if not t:
         return
-    st.header("③ Clean")
+    st.header("Clean")
     if t in st.session_state.derived:
         st.info("This is a joined table. Clean the raw tables, then join again.")
         return
@@ -108,11 +108,11 @@ def tidy():
     left, right = st.columns([LEFT, RIGHT], gap="large")
     with left:
         a, b = st.columns(2)
-        if a.button("✨ Add suggested steps", type="primary", use_container_width=True):
+        if a.button("Add suggested steps", type="primary", use_container_width=True):
             sugg = clean.suggest_steps(profile.issues(raw, profile.guess_key(raw)))
             C.set_steps(t, steps + [s for s in sugg if s not in steps])
             st.rerun()
-        if b.button("↺ Start over", use_container_width=True):
+        if b.button("Start over", use_container_width=True):
             C.set_steps(t, [])
             st.rerun()
         with st.form("add_step", border=False):
@@ -125,8 +125,8 @@ def tidy():
         out, results, sql = clean.apply_steps(raw, steps, t)
         for i, (s, r) in enumerate(zip(steps, results)):
             c1, c2 = st.columns([6, 1])
-            c1.markdown(f"**{i + 1}. {clean.OPS[s['op']]}** {('· `' + s['col'] + '`') if s.get('col') else ''} — {r.note}")
-            if c2.button("✕", key=f"del_{t}_{i}"):
+            c1.markdown(f"**{i + 1}. {clean.OPS[s['op']]}** {('· `' + s['col'] + '`') if s.get('col') else ''}: {r.note}")
+            if c2.button("Remove", key=f"del_{t}_{i}"):
                 C.set_steps(t, steps[:i] + steps[i + 1:])
                 st.rerun()
         if not steps:
@@ -141,19 +141,19 @@ def tidy():
 
 def _join_warnings(s: dict, how: str):
     if s["relation"] == "N:M":
-        st.error("Keys repeat on both sides (N:M) → rows multiply silently. Dedupe one side in ③ Clean first.")
+        st.error("Keys repeat on both sides (N:M), so rows multiply silently. Dedupe one side in step 3 first.")
     elif how == "left" and s["result rows"] > s["left rows"]:
-        st.warning(f"{s['left rows']:,} left rows → {s['result rows']:,}. It's 1:N — make sure that growth is expected.")
+        st.warning(f"{s['left rows']:,} left rows became {s['result rows']:,}. It's 1:N, so check that the growth is expected.")
     if s["unmatched left"] or s["unmatched right"]:
         st.caption("Unmatched keys = IDs that exist on one side only. Missing input or deleted records?")
 
 
 def link():
     if len(C.names()) < 2:
-        st.header("④ Join tables")
+        st.header("Join tables")
         st.info("You need at least two tables to join.")
         return
-    st.header("④ Join tables on a key")
+    st.header("Join tables")
     ns = C.names()
     left, right = st.columns([LEFT, RIGHT], gap="large")
     with left:
@@ -183,9 +183,9 @@ def link():
         st.dataframe(merged.head(10), use_container_width=True)
         name = st.text_input("New table name", f"{lt}_{rt}")
         py, sql = codegen.join(C.code_name(lt), C.code_name(rt), lk, rk, how, s["relation"])
-        if st.button("💾 Save as new table", type="primary"):
+        if st.button("Save as new table", type="primary"):
             nm = C.safe_name(name)
             C.add_derived(nm, merged, py.replace("merged", nm), sql.split(";")[0] + ";")
-            st.success(f"Saved '{nm}' — pick it in the sidebar for the next steps")
+            st.success(f"Saved '{nm}'. Pick it in the sidebar for the next steps.")
     with right:
         C.code_panel("4_join", py, sql)

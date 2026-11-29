@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DS Template | Isaac Kim</title>
+<meta name="description" content="The data-analysis routine (load, inspect, clean, join, visualize, X/Y and causality check, light models) as one app, with the matching Python and SQL beside every step. Runs entirely in your browser.">
+<meta property="og:title" content="DS Template: data analysis with the code beside it">
+<meta property="og:description" content="Load, clean, join and model a dataset step by step while the matching Python and SQL write themselves. Python runs in your browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/img/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.12.2/build/stlite.css">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --text:#0f172a; --sub:#475569; --mute:#94a3b8; --line:#e2e8f0; --accent:#1d3a8a;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1117; --card:#1a1d28; --text:#eceef6; --sub:#b3b8cc; --mute:#7f859d; --line:#2c3142; --accent:#93a7ff; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1117; --card:#1a1d28; --text:#eceef6; --sub:#b3b8cc; --mute:#7f859d; --line:#2c3142; --accent:#93a7ff; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background-color:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+@media (min-width:700px){.bar{padding:10px 24px}}
+.back{color:var(--sub);text-decoration:none;font-weight:500}
+.back:hover{color:var(--accent)}
+.bar b{font-size:15px}
+.note{color:var(--mute);font-size:13px;flex:1 1 260px}
+.note a{color:var(--accent)}
+#app{flex:1;min-height:0;position:relative}
+.boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--sub);text-align:center;padding:24px}
+.boot .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.boot .spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="../index.html#fun">← Isaac Kim</a>
+  <b>DS Template</b>
+  <span class="note">Python runs in your browser (stlite), so the first load takes 20 to 40 seconds. Files you upload never leave your computer.
+    <a href="https://github.com/isaac-waffle/portfolio/tree/main/apps/dskit" target="_blank" rel="noopener">Source</a></span>
+</div>
+<div id="app"><div class="boot" id="boot"><div class="spin"></div><div>Starting Python in your browser<br><small>Downloading pandas, scikit-learn, statsmodels and plotly</small></div></div></div>
+<script type="module">
+import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.12.2/build/stlite.js";
+
+const here = new URL("./", location.href);
+const boot = document.getElementById("boot");
+
+async function start() {
+  const res = await fetch(new URL("dslab/files.json", here));
+  if (!res.ok) throw new Error(`files.json: HTTP ${res.status}`);
+  const list = await res.json();
+  const files = Object.fromEntries(Object.entries(list).map(([path, url]) => [path, { url: new URL(url, here).href }]));
+  mount({
+    entrypoint: "ds_lab.py",
+    files,
+    requirements: ["pandas", "numpy", "scikit-learn", "scipy", "statsmodels", "plotly", "openpyxl"],
+    streamlitConfig: { "theme.primaryColor": "#3b5bdb", "client.toolbarMode": "viewer" },
+  }, document.getElementById("app"));
+  boot.remove();
+}
+
+start().catch((err) => {
+  boot.innerHTML = `<div>Could not start the app.</div><small>${String(err.message || err).replace(/[<>&]/g, "")}</small>`;
+});
+</script>
+</body>
+</html>

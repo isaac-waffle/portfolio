@@ -1,4 +1,4 @@
-"""Cleaning steps — one step = {"op": ..., "col": ...}. Never mutates the input; returns a new frame plus the Python and SQL that do the same."""
+"""Cleaning steps. One step = {"op": ..., "col": ...}. Never mutates the input; returns a new frame plus the Python and SQL that do the same."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -46,7 +46,7 @@ def apply_step(df: pd.DataFrame, step: dict) -> Result:
     op, c = step["op"], step.get("col")
     cols = list(df.columns)
     if op in NEEDS_COL and c not in df.columns:
-        return Result(df, f"# skipped: no column '{c}'", f"-- skipped: no column {c}\n{_select(cols)}", f"no column '{c}' — skipped")
+        return Result(df, f"# skipped: no column '{c}'", f"-- skipped: no column {c}\n{_select(cols)}", f"no column '{c}', skipped")
     if op == "dedupe":
         out = df.drop_duplicates()
         return Result(out, "df = df.drop_duplicates()", "SELECT DISTINCT * FROM prev", f"removed {len(df) - len(out)} rows")
@@ -59,13 +59,13 @@ def apply_step(df: pd.DataFrame, step: dict) -> Result:
         v = float(pd.to_numeric(df[c], errors="coerce").median())
         out = df.assign(**{c: df[c].fillna(v)})
         return Result(out, f"df['{c}'] = df['{c}'].fillna(df['{c}'].median())  # = {v:,.4g}",
-                      _select(cols, {c: f"COALESCE({_q(c)}, {_lit(v)})"}), f"{int(df[c].isna().sum())} blanks → {v:,.4g}")
+                      _select(cols, {c: f"COALESCE({_q(c)}, {_lit(v)})"}), f"{int(df[c].isna().sum())} blanks filled with {v:,.4g}")
     if op == "fill_mode":
         mode = df[c].mode(dropna=True)
         v = mode.iloc[0] if not mode.empty else ""
         out = df.assign(**{c: df[c].fillna(v)})
         return Result(out, f"df['{c}'] = df['{c}'].fillna(df['{c}'].mode()[0])  # = {v!r}",
-                      _select(cols, {c: f"COALESCE({_q(c)}, {_lit(v)})"}), f"{int(df[c].isna().sum())} blanks → {v}")
+                      _select(cols, {c: f"COALESCE({_q(c)}, {_lit(v)})"}), f"{int(df[c].isna().sum())} blanks filled with {v}")
     if op == "drop_na":
         out = df.dropna(subset=[c])
         return Result(out, f"df = df.dropna(subset=['{c}'])", f"SELECT * FROM prev WHERE {_q(c)} IS NOT NULL",
@@ -93,7 +93,7 @@ def apply_step(df: pd.DataFrame, step: dict) -> Result:
 
 
 def apply_steps(df: pd.DataFrame, steps: list[dict], table: str = "raw") -> tuple[pd.DataFrame, list[Result], str]:
-    """Apply steps in order — (final frame, per-step results, one SQL query chaining the steps as CTEs)."""
+    """Apply steps in order: (final frame, per-step results, one SQL query chaining the steps as CTEs)."""
     results, cur = [], df
     for s in steps:
         r = apply_step(cur, s)

@@ -1,6 +1,6 @@
-"""Data-analysis template — the analysis routine you repeat every time, on one screen.
+"""Data-analysis template: the analysis routine you repeat every time, on one screen.
 
-Load → inspect → clean → join → visualize → X/Y and relations → light models → export code.
+Load, inspect, clean, join, visualize, X/Y and relations, light models, export code.
 Each step shows results on the left and the matching Python and SQL on the right (with your table and column names).
 
   .venv/bin/streamlit run apps/ds_lab.py --server.port 8506
@@ -18,17 +18,17 @@ from dsui import steps_data as D  # noqa: E402
 from dsui import steps_model as M  # noqa: E402
 
 STEPS = {
-    "① Load": D.load,
-    "② Inspect": D.inspect,
-    "③ Clean": D.tidy,
-    "④ Join": D.link,
-    "⑤ Visualize": M.visualize,
-    "⑥ X · Y · relations": M.relations,
-    "⑦ Model": M.model,
-    "⑧ Export code": M.export,
+    "1. Load": D.load,
+    "2. Inspect": D.inspect,
+    "3. Clean": D.tidy,
+    "4. Join": D.link,
+    "5. Visualize": M.visualize,
+    "6. X and Y": M.relations,
+    "7. Model": M.model,
+    "8. Export code": M.export,
 }
 
-st.set_page_config(page_title="DS Template", page_icon="🔬", layout="wide")
+st.set_page_config(page_title="DS Template", layout="wide")
 notebook_st.apply()
 C.init()
 

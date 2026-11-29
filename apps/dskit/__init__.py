@@ -1,4 +1,4 @@
-"""Computation side of the data-analysis template (ds_lab.py) — no Streamlit here, so it is easy to test.
+"""Computation side of the data-analysis template (ds_lab.py). No Streamlit here, so it is easy to test.
 
 samples  practice data (customers, orders, daily sales) with deliberate problems
 profile  overview, issue finder, join-key suggestions

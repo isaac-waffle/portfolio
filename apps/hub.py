@@ -255,7 +255,7 @@ def radar_info() -> str:
 def local() -> dict:
     sub = {"traders": traders_info(), "legends": legends_info(), "radar": radar_info(), "trading": trading_info(), "earnings": _cache["earn"] or "미국 어닝 캘린더 · 종목별 분석",
            "forecast": forecast_info(), "site": "site/ 폴더를 내 컴퓨터에서 미리 보기",
-           "dslab": "Load → clean → join → model, with Python & SQL side by side"}
+           "dslab": "Load, clean, join and model, with Python and SQL side by side"}
     apps = [dict(key=a["key"], name=a["name"], port=a["port"], icon=a["icon"], color=a["color"],
                  up=is_up(a["port"]), sub=sub.get(a["key"], ""), tab=a.get("tab", ""), path=a.get("path", ""),
                  ok=a.get("cwd", ROOT).exists()) for a in LOCAL]

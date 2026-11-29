@@ -231,6 +231,27 @@
     return s + "</svg>";
   };
 
+  /* DS Template: a results panel (bars of feature strength) next to a code panel. */
+  ART.dslab = function () {
+    var w = 640, h = 360, s = '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="xMidYMid slice"><rect width="' + w + '" height="' + h + '" fill="' + C.bg + '"/>';
+    s += '<rect x="36" y="44" width="310" height="272" rx="12" fill="' + C.panel + '" stroke="' + C.line2 + '"/>';
+    s += '<g font-family="-apple-system,Inter,sans-serif" font-size="11" font-weight="600" fill="' + C.ink3 + '">';
+    [["support_calls", 0.38], ["tenure", 0.23], ["plan", 0.22], ["fee", 0.21], ["age", 0.05]].forEach(function (b, i) {
+      var y = 86 + i * 42;
+      s += '<text x="58" y="' + (y + 14) + '">' + b[0] + "</text>";
+      s += '<rect x="150" y="' + y + '" width="' + (b[1] * 420).toFixed(0) + '" height="20" rx="4" fill="' + C.acc + '" opacity="' + (0.35 + b[1] * 1.6).toFixed(2) + '"/>';
+    });
+    s += "</g>";
+    s += '<rect x="370" y="44" width="234" height="272" rx="12" fill="#111827"/>';
+    var code = [["#93c5fd", 46], ["#e5e7eb", 120], ["#e5e7eb", 96], ["#86efac", 140], ["#e5e7eb", 70], ["#fcd34d", 150], ["#e5e7eb", 110], ["#93c5fd", 84], ["#e5e7eb", 130], ["#86efac", 100]];
+    code.forEach(function (c, i) {
+      var y = 70 + i * 23, ind = (i % 4 === 2 || i % 4 === 3) ? 16 : 0;
+      s += '<rect x="' + (392 + ind) + '" y="' + y + '" width="' + c[1] + '" height="8" rx="4" fill="' + c[0] + '" opacity=".85"/>';
+    });
+    s += '<g font-family="ui-monospace,Menlo,monospace" font-size="10" font-weight="600"><text x="392" y="300" fill="#9ca3af">Python</text><text x="446" y="300" fill="#6b7280">SQL</text></g>';
+    return s + "</svg>";
+  };
+
   ART.legends = function () {
     var w = 640, h = 360, r = rng(41), s = '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="xMidYMid slice"><rect width="' + w + '" height="' + h + '" fill="' + C.bg + '"/>';
     var cols = ["Buffett", "Munger", "Graham", "Lynch", "Druck."], tks = ["NVDA", "MSFT", "AAPL", "META", "INTC", "TSLA", "MU"];
@@ -397,6 +418,24 @@
       ],
       links: [["Try the live demo", "demos/housing.html", true]] },
 
+    { id: "dslab", fun: true, art: "dslab", chip: "Interactive", live: true, meta: "2026 · Data science",
+      title: "DS Template",
+      blurb: "The analysis routine I repeat on every dataset, with the Python and SQL next to each step.",
+      tags: ["Python", "pandas", "scikit-learn", "statsmodels", "SQL", "Streamlit", "Pyodide"],
+      sum: "Every new dataset starts the same way: load it, look for duplicates and blanks, clean it, join tables on their keys, chart it, pick X and Y, then fit a small model. I put that routine into one app. Each step shows the result and, beside it, the Python and SQL that produce it with your own table and column names, so you can copy the code into a notebook.",
+      kpis: [["8", "steps"], ["27", "unit tests"], ["0", "servers"]],
+      cols: [
+        ["Steps", ["Load CSV, Excel or JSON, or a practice set with planted problems.",
+          "Inspect and clean: blanks, exact and key duplicates, IQR outliers, negative values, dates stored as text. Suggested fixes apply in one click and the raw table is never changed.",
+          "Join on keys suggested by value overlap, with warnings for N:M keys, orphan IDs and row growth.",
+          "Pick Y; the app ranks the Xs, flags possible leaks and checks whether a relation survives control variables."]],
+        ["Models", ["Logistic, linear and random forest for tables; seasonal naive and ARIMA for time series.",
+          "Every model is shown next to a baseline, so a model that adds nothing is easy to spot."]],
+        ["How it runs here", ["The same Streamlit app as on my laptop, running in your browser with stlite (Python compiled to WebAssembly). Uploaded files stay on your computer.",
+          "The code panels are tested: the generated Python and SQL are executed in the test suite."]]
+      ],
+      links: [["Open the app", "demos/dslab.html", true]] },
+
     { id: "snowdesk", fun: true, art: "snow", chip: "Interactive", live: true, meta: "2026 · macOS app",
       title: "SnowDesk: Snow on Your Mac",
       blurb: "A menu-bar app that lets it snow on the desktop, with Santa and a tree to decorate.",
@@ -478,7 +517,7 @@
   function drawGrid() {
     grid_.innerHTML = cards(P.filter(function (p) { return !p.fun && !p.tool; }));
     /* the newest fun projects go first */
-    var newest = ["snowdesk", "primes"];
+    var newest = ["dslab", "snowdesk", "primes"];
     var rank = function (p) { var i = newest.indexOf(p.id); return i < 0 ? newest.length : i; };
     if (funGrid) funGrid.innerHTML = cards(P.filter(function (p) { return p.fun; }).sort(function (a, b) { return rank(a) - rank(b); }));
   }
