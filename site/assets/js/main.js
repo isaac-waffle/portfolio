@@ -424,16 +424,19 @@
       blurb: "The analysis routine I repeat on every dataset, with the Python and SQL next to each step.",
       tags: ["Python", "pandas", "scikit-learn", "statsmodels", "SQL", "Streamlit", "Pyodide"],
       sum: "Every new dataset starts the same way: load it, look for duplicates and blanks, clean it, join tables on their keys, chart it, pick X and Y, then fit a small model. I put that routine into one app. Each step shows the result and, beside it, the Python and SQL that produce it with your own table and column names, so you can copy the code into a notebook.",
-      kpis: [["8", "steps"], ["27", "unit tests"], ["0", "servers"]],
+      kpis: [["9", "steps"], ["13", "models"], ["72", "unit tests"], ["0", "servers"]],
       cols: [
         ["Steps", ["Load CSV, Excel or JSON, or a practice set with planted problems.",
           "Inspect and clean: blanks, exact and key duplicates, IQR outliers, negative values, dates stored as text. Suggested fixes apply in one click and the raw table is never changed.",
-          "Join on keys suggested by value overlap, with warnings for N:M keys, orphan IDs and row growth.",
+          "Click a problem to see example rows, the code that found it and the code that fixes it.",
+          "Join several tables in a chain on keys suggested by value overlap, with warnings for N:M keys, orphan IDs and row growth.",
           "Pick Y; the app ranks the Xs, flags possible leaks and checks whether a relation survives control variables."]],
-        ["Models", ["Logistic, linear and random forest for tables; seasonal naive and ARIMA for time series.",
-          "Every model is shown next to a baseline, so a model that adds nothing is easy to spot."]],
+        ["Models and validation", ["Tables: logistic and L1 logistic, linear, ridge, lasso, k-nearest neighbors, naive Bayes, decision tree, random forest and gradient boosting. Time series: seasonal naive and ARIMA.",
+          "Every model is shown next to a baseline, so a model that adds nothing is easy to spot.",
+          "A validation step runs K-fold cross-validation, compares train and test scores to flag overfitting, draws a learning curve and ROC, precision-recall, calibration or residual plots, and backtests forecasts over rolling cutoffs."]],
         ["How it runs here", ["The same Streamlit app as on my laptop, running in your browser with stlite (Python compiled to WebAssembly). Uploaded files stay on your computer.",
-          "The code panels are tested: the generated Python and SQL are executed in the test suite."]]
+          "The code panels are tested: the generated Python and SQL are executed in the test suite.",
+          "A whole analysis saves to one .dsproj file (CSV tables plus JSON, no pickle) and opens again later."]]
       ],
       links: [["Open the app", "demos/dslab.html", true]] },
 
