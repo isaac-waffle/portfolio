@@ -1,6 +1,6 @@
 """Data-analysis template: the analysis routine you repeat every time, on one screen.
 
-Load, inspect, clean, join, visualize, X/Y and relations, light models, export code.
+Load, inspect, clean, join, visualize, X/Y and relations, light models, validation, export code.
 Each step shows results on the left and the matching Python and SQL on the right (with your table and column names).
 Korean by default (DS_LANG=en for English); the sidebar switches language.
 
@@ -16,18 +16,22 @@ import streamlit as st  # noqa: E402
 import notebook_st  # noqa: E402
 from dskit.i18n import tr  # noqa: E402
 from dsui import common as C  # noqa: E402
+from dsui import project_ui as P  # noqa: E402
 from dsui import steps_data as D  # noqa: E402
+from dsui import steps_join as J  # noqa: E402
 from dsui import steps_model as M  # noqa: E402
+from dsui import steps_validate as V  # noqa: E402
 
 STEPS = {
     "1. Load": D.load,
     "2. Inspect": D.inspect,
     "3. Clean": D.tidy,
-    "4. Join": D.link,
+    "4. Join": J.link,
     "5. Visualize": M.visualize,
     "6. X and Y": M.relations,
     "7. Model": M.model,
-    "8. Export code": M.export,
+    "8. Validation": V.validation,
+    "9. Export code": M.export,
 }
 
 C.init()  # reads the language before anything is drawn
@@ -48,6 +52,7 @@ with st.sidebar:
         if ss.y:
             st.caption(tr("Y = {y} · {n} Xs", y=ss.y, n=len(ss.X)))
     st.divider()
+    P.panel()
     C.language_picker()
 
 STEPS[step]()

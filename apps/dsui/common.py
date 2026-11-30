@@ -20,7 +20,7 @@ VALUE_COLS = ("severity", "kind", "fix")  # data columns whose values are fixed 
 
 def init():
     defaults = {"raw": {}, "steps": {}, "derived": {}, "code": {}, "active": None, "y": None, "X": [], "task": None,
-                "lang": DEFAULT_LANG}
+                "lang": DEFAULT_LANG, "seen_uploads": set(), "models": {}, "join_plan": None, "opened_issue": None}
     for k, v in defaults.items():
         st.session_state.setdefault(k, v)
     i18n.set_lang(st.session_state.lang)
@@ -35,15 +35,16 @@ def language_picker():
         st.rerun()
 
 
-def show(df: pd.DataFrame, **kw):
-    """st.dataframe with translated headers and label values; the data itself keeps English keys."""
-    out = df.copy()
+def show(df: pd.DataFrame, hide: tuple = (), **kw):
+    """st.dataframe with translated headers and label values; the data itself keeps English keys.
+    Pass key=... and on_select="rerun" to make rows clickable; the selection event is returned."""
+    out = df.drop(columns=[c for c in hide if c in df.columns])
     for c in VALUE_COLS:
         if c in out.columns:
             out[c] = out[c].map(lambda v: tr(v) if isinstance(v, str) else v)
     if "column" in out.columns:  # real column names stay as they are; only the "(all rows)" marker is a label
         out["column"] = out["column"].replace({"(all rows)": tr("(all rows)")})
-    st.dataframe(out.rename(columns=lambda c: tr(str(c))), hide_index=True, use_container_width=True, **kw)
+    return st.dataframe(out.rename(columns=lambda c: tr(str(c))), hide_index=True, use_container_width=True, **kw)
 
 
 def safe_name(s: str) -> str:
@@ -69,6 +70,24 @@ def add_raw(name: str, df: pd.DataFrame):
     ss.raw = {**ss.raw, name: df}
     ss.steps = {**ss.steps, name: []}
     ss.active = ss.active or name
+
+
+def remove_table(name: str):
+    """Forget a table (raw or joined). Tables joined from it keep their own copy."""
+    ss = st.session_state
+    ss.raw = {n: d for n, d in ss.raw.items() if n != name}
+    ss.steps = {n: s for n, s in ss.steps.items() if n != name}
+    ss.derived = {n: d for n, d in ss.derived.items() if n != name}
+    if ss.active == name:
+        ss.active = next(iter(names()), None)
+
+
+def replace_all(state: dict):
+    """Swap in a whole saved project (see dskit.project)."""
+    ss = st.session_state
+    for k in ("raw", "steps", "derived", "y", "X", "task", "active"):
+        ss[k] = state[k]
+    ss.code, ss.join_plan, ss.models = {}, None, {}
 
 
 def add_derived(name: str, df: pd.DataFrame, py: str, sql: str):
@@ -155,4 +174,7 @@ def kpis(items: list[tuple]):
     cols = st.columns(len(items))
     for c, item in zip(cols, items):
         label, value, *delta = item
-        c.metric(label, value, delta[0] if delta else None, delta_color="off")
+        try:
+            c.metric(label, value, delta[0] if delta else None, delta_color="off", delta_arrow="off")
+        except TypeError:  # older Streamlit (the browser build) has no delta_arrow
+            c.metric(label, value, delta[0] if delta else None, delta_color="off")

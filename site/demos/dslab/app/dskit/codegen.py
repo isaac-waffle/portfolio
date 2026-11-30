@@ -148,80 +148,43 @@ WHERE {_q(x)} IS NOT NULL AND {_q(y)} IS NOT NULL;"""
     return py, sql.strip()
 
 
-# ───────────── 7. model ─────────────
-_EST = {
-    ("classification", "baseline"): ("from sklearn.dummy import DummyClassifier", "DummyClassifier(strategy='most_frequent')"),
-    ("classification", "logistic"): ("from sklearn.linear_model import LogisticRegression", "LogisticRegression(max_iter=1000)"),
-    ("classification", "rf"): ("from sklearn.ensemble import RandomForestClassifier",
-                               "RandomForestClassifier(n_estimators=300, min_samples_leaf=3, random_state=42)"),
-    ("regression", "baseline"): ("from sklearn.dummy import DummyRegressor", "DummyRegressor()"),
-    ("regression", "linear"): ("from sklearn.linear_model import LinearRegression", "LinearRegression()"),
-    ("regression", "rf"): ("from sklearn.ensemble import RandomForestRegressor",
-                           "RandomForestRegressor(n_estimators=300, min_samples_leaf=3, random_state=42)"),
-}
+from .codegen_model import model_tab, model_ts  # noqa: E402,F401  (steps 7-8 live there)
 
 
-def model_tab(t: str, task: str, model: str, y: str, num: list[str], cat: list[str], test_size: float) -> tuple[str, str]:
-    imp, est = _EST[(task, model)]
-    strat = f", stratify=df['{y}']" if task == "classification" else ""
-    if task == "classification":
-        score = """from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
-pred = pipe.predict(X_te)
-print('accuracy', accuracy_score(y_te, pred), 'F1', f1_score(y_te, pred))
-print('AUC', roc_auc_score(y_te, pipe.predict_proba(X_te)[:, 1]))"""
-    else:
-        score = """from sklearn.metrics import mean_absolute_error, r2_score
-pred = pipe.predict(X_te)
-print('MAE', mean_absolute_error(y_te, pred), 'R2', r2_score(y_te, pred))"""
-    py = f"""from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline, make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-{imp}
-
-num = {num!r}
-cat = {cat!r}
-df = {t}.dropna(subset=['{y}'])
-X_tr, X_te, y_tr, y_te = train_test_split(df[num + cat], df['{y}'], test_size={test_size}, random_state=42{strat})
-
-prep = ColumnTransformer([
-    ('num', make_pipeline(SimpleImputer(strategy='median'), StandardScaler()), num),
-    ('cat', make_pipeline(SimpleImputer(strategy='most_frequent'), OneHotEncoder(handle_unknown='ignore')), cat),
-])
-pipe = Pipeline([('prep', prep), ('model', {est})])
-pipe.fit(X_tr, y_tr)
-
-{score}"""
-    cols = ", ".join(_q(c) for c in [y] + num + cat)
-    sql = f"-- training table (rows with Y only)\nSELECT {cols}\nFROM {t}\nWHERE {_q(y)} IS NOT NULL;"
-    return py, sql
+# ───────────── issue details (step 2) ─────────────
+def detect(t: str, typ: str, col: str, cols: list[str]) -> tuple[str, str]:
+    """The code that finds the rows behind one issue."""
+    if typ in ("dup_rows", "dup_key"):
+        return duplicates(t, cols, col if typ == "dup_key" else None)
+    if typ in ("outliers", "clusters"):
+        return outliers(t, col)
+    q = _q(col)
+    return {
+        "missing": (f"{t}[{t}['{col}'].isna()]", f"SELECT * FROM {t} WHERE {q} IS NULL;"),
+        "negative": (f"{t}[{t}['{col}'] < 0]", f"SELECT * FROM {t} WHERE {q} < 0;"),
+        "constant": (f"{t}['{col}'].value_counts(dropna=False)",
+                     f"SELECT {q}, COUNT(*) AS n FROM {t} GROUP BY {q};"),
+        "date_text": (f"{t}['{col}'].dtype   # object/str = text\n"
+                      f"{t}[pd.to_datetime({t}['{col}'], errors='coerce').isna()]   # rows that are not dates",
+                      f"SELECT {q}, TYPEOF({q}) AS stored_as FROM {t} LIMIT 10;"),
+        "high_card": (f"{t}['{col}'].nunique() / len({t})",
+                      f"SELECT COUNT(DISTINCT {q}) * 1.0 / COUNT(*) AS share_unique FROM {t};"),
+    }.get(typ, (f"{t}.head()", f"SELECT * FROM {t} LIMIT 5;"))
 
 
-def model_ts(t: str, model: str, date: str, y: str, freq: str, agg: str, horizon: int) -> tuple[str, str]:
-    m = {"D": 7, "W": 52, "MS": 12}[freq]
-    head = f"""import numpy as np
-import pandas as pd
+_SQL_JOIN = {"inner": "INNER JOIN", "left": "LEFT JOIN", "right": "RIGHT JOIN", "outer": "FULL OUTER JOIN"}
 
-s = ({t}.assign({date}=pd.to_datetime({t}['{date}']))
-       .set_index('{date}')['{y}']
-       .resample('{freq}').{agg}()
-       .interpolate())
-h = {horizon}
-train, test = s[:-h], s[-h:]
-"""
-    body = {
-        "naive": f"pred = np.resize(train[-{m}:].to_numpy(), h)   # repeat the last season",
-        "arima": f"""from statsmodels.tsa.statespace.sarimax import SARIMAX
-fit = SARIMAX(train, order=(1, 1, 1), seasonal_order=(1, 0, 1, {m})).fit(disp=False)
-pred = fit.forecast(h)""",
-        "prophet": f"""from prophet import Prophet
-p = Prophet().fit(train.reset_index().rename(columns={{'{date}': 'ds', '{y}': 'y'}}))
-future = p.make_future_dataframe(periods=h, freq='{freq}', include_history=False)
-pred = p.predict(future)['yhat'].to_numpy()""",
-    }[model]
-    tail = "\n\nmae = np.mean(np.abs(test.to_numpy() - np.asarray(pred)))\nprint('MAE', mae)"
-    fmt = {"D": "%Y-%m-%d", "W": "%Y-%W", "MS": "%Y-%m"}[freq]
-    fn = "SUM" if agg == "sum" else "AVG"
-    sql = f"-- aggregate into a series ({freq})\nSELECT STRFTIME('{fmt}', {_q(date)}) AS period, {fn}({_q(y)}) AS {_q(y)}\nFROM {t}\nGROUP BY period\nORDER BY period;"
-    return head + "\n" + body + tail, sql
+
+def join_chain(base: str, base_cols: list[str], steps: list[dict]) -> tuple[str, str]:
+    """steps: [{"table", "lk", "rk", "how", "cols"}]. Each join can use a key from any table joined before it."""
+    lines = [f"merged = {base}"]
+    owner = {c: "t0" for c in base_cols}  # which SQL alias a column came from
+    sql = [f"SELECT *\nFROM {base} t0"]
+    for i, s in enumerate(steps, 1):
+        on = f"on='{s['lk']}'" if s["lk"] == s["rk"] else f"left_on='{s['lk']}', right_on='{s['rk']}'"
+        lines.append(f"merged = merged.merge({s['table']}, {on}, how='{s['how']}', suffixes=('', '_r'))")
+        sql.append(f"{_SQL_JOIN[s['how']]} {s['table']} t{i} ON {owner.get(s['lk'], 't0')}.{_q(s['lk'])} = t{i}.{_q(s['rk'])}")
+        for c in s.get("cols", []):
+            owner.setdefault(c, f"t{i}")
+    lines.append("merged.shape   # check the row count after every join")
+    return "\n".join(lines), "\n".join(sql) + ";"

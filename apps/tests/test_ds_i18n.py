@@ -9,7 +9,7 @@ APPS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APPS))
 from dskit import clean, codegen, i18n, models, profile, relate, samples  # noqa: E402
 
-TR_CALL = re.compile(r"""\btr\(\s*((?:"[^"\n]*"\s*)+)""")
+TR_CALL = re.compile(r"""\btr\(\s*((?:"[^"\n]*"\s*)+|'[^'\n]*')""")
 EMOJI = re.compile(r"[\U0001F300-\U0001FAFF☀-➿①-⓿—]")
 
 
@@ -27,15 +27,16 @@ def _literal_keys() -> set[str]:
     keys = set()
     for f in _sources():
         for m in TR_CALL.finditer(f.read_text()):
-            keys.add("".join(re.findall(r'"([^"\n]*)"', m.group(1))))
+            g = m.group(1)
+            keys.add(g[1:-1] if g.startswith("'") else "".join(re.findall(r'"([^"\n]*)"', g)))
     return keys
 
 
 def _label_keys() -> set[str]:
     """Labels passed to tr() indirectly (dict values, chart names)."""
-    from dsui import steps_data, steps_model
-    return (set(clean.OPS.values()) | set(relate.TASKS.values()) | set(models.TS_MODELS.values())
-            | {v for d in models.TAB_MODELS.values() for v in d.values()} | set(steps_data.HOW.values())
+    from dsui import steps_join, steps_model
+    return (set(clean.OPS.values()) | set(clean.EXPLAIN.values()) | set(relate.TASKS.values()) | set(models.TS_MODELS.values())
+            | {v for d in models.TAB_MODELS.values() for v in d.values()} | set(steps_join.HOW.values())
             | set(steps_model.CHARTS) | set(steps_model.FREQ.values()) | set(profile.KINDS))
 
 

@@ -20,6 +20,42 @@ OPS = {
     "drop_col": "Drop column",
 }
 NEEDS_COL = set(OPS) - {"dedupe"}
+FIX_TO_OP = {"drop duplicates": "dedupe", "dedupe by key": "dedupe_key", "fill median": "fill_median", "fill mode": "fill_mode",
+             "drop column": "drop_col", "clip to IQR": "clip_iqr", "drop negative rows": "drop_negative",
+             "convert to date": "to_date"}
+EXPLAIN = {
+    "dedupe": "Keeps the first of every group of identical rows.",
+    "dedupe_key": "Keeps the first row for each key value, even if other columns differ.",
+    "fill_median": "Replaces blanks with the column's median, which outliers barely move.",
+    "fill_mode": "Replaces blanks with the most common value.",
+    "drop_na": "Removes every row where this column is blank.",
+    "clip_iqr": "Values below Q1 - 1.5 IQR or above Q3 + 1.5 IQR are set to those limits; rows are kept.",
+    "drop_negative": "Removes rows where this column is below zero.",
+    "to_date": "Parses the text as dates; text that is not a date becomes blank.",
+    "drop_col": "Removes the column from the table.",
+}
+
+
+def step_for_fix(fix: str, col: str) -> dict | None:
+    op = FIX_TO_OP.get(fix)
+    if op is None:
+        return None
+    return {"op": op} if op == "dedupe" else {"op": op, "col": col}
+
+
+def changed_rows(before: pd.DataFrame, after: pd.DataFrame, step: dict, limit: int = 8) -> pd.DataFrame:
+    """Rows a step removed, or the rows whose value it changed shown as before -> after."""
+    gone = before.index.difference(after.index)
+    if len(gone):
+        return before.loc[gone].head(limit)
+    c = step.get("col")
+    if not c or c not in before.columns or c not in after.columns:
+        return before.head(0)
+    a, b = before[c], after[c].reindex(before.index)
+    diff = ~((a == b) | (a.isna() & b.isna()))
+    if step["op"] == "to_date":
+        diff = a.notna()
+    return pd.DataFrame({f"{c} (before)": a[diff], f"{c} (after)": b[diff]}).head(limit)
 
 
 @dataclass(frozen=True)
@@ -112,8 +148,7 @@ def apply_steps(df: pd.DataFrame, steps: list[dict], table: str = "raw") -> tupl
 
 def suggest_steps(issue_table: pd.DataFrame) -> list[dict]:
     """Turn the issue table's suggested fixes into cleaning steps."""
-    m = {"drop duplicates": "dedupe", "fill median": "fill_median", "fill mode": "fill_mode", "drop column": "drop_col",
-         "clip to IQR": "clip_iqr", "drop negative rows": "drop_negative", "convert to date": "to_date"}
+    m = {k: v for k, v in FIX_TO_OP.items() if v != "dedupe_key"}  # key dedupe is a choice, not automatic
     out = []
     for _, r in issue_table.iterrows():
         op = m.get(r["fix"])

@@ -7,23 +7,19 @@ import warnings
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.dummy import DummyClassifier, DummyRegressor
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.inspection import permutation_importance
 from sklearn.metrics import (accuracy_score, f1_score, mean_absolute_error, mean_squared_error, r2_score,
                              roc_auc_score)
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from . import estimators
 from .i18n import tr
 from .profile import NUM, kind
 
-TAB_MODELS = {
-    "classification": {"baseline": "Baseline (most frequent)", "logistic": "Logistic regression", "rf": "Random forest"},
-    "regression": {"baseline": "Baseline (mean)", "linear": "Linear regression", "rf": "Random forest"},
-}
+TAB_MODELS = {task: estimators.labels(task) for task in estimators.CATALOG}
 TS_MODELS = {"naive": "Baseline (repeat last season)", "arima": "ARIMA", "prophet": "Prophet"}
 SEASON = {"D": 7, "W": 52, "MS": 12}
 SEED = 42
@@ -38,34 +34,37 @@ def has_prophet() -> bool:
 
 
 # ───────────── tabular ─────────────
-def _estimator(task: str, model: str):
-    if task == "classification":
-        return {"baseline": DummyClassifier(strategy="most_frequent"),
-                "logistic": LogisticRegression(max_iter=1000),
-                "rf": RandomForestClassifier(n_estimators=300, min_samples_leaf=3, random_state=SEED, n_jobs=-1)}[model]
-    return {"baseline": DummyRegressor(), "linear": LinearRegression(),
-            "rf": RandomForestRegressor(n_estimators=300, min_samples_leaf=3, random_state=SEED, n_jobs=-1)}[model]
+def split_columns(df: pd.DataFrame, X: list[str]) -> tuple[list[str], list[str]]:
+    num = [c for c in X if kind(df[c]) == NUM]
+    return num, [c for c in X if c not in num]
 
 
-def _pipeline(df: pd.DataFrame, X: list[str], task: str, model: str) -> tuple[Pipeline, list[str], list[str]]:
+def pipeline(df: pd.DataFrame, X: list[str], task: str, model: str) -> tuple[Pipeline, list[str], list[str]]:
+    """Impute + scale numbers, impute + one-hot categories, then the model. Dense output so every model accepts it."""
     num = [c for c in X if kind(df[c]) == NUM]
     cat = [c for c in X if c not in num]
     prep = ColumnTransformer([
         ("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), num),
         ("cat", make_pipeline(SimpleImputer(strategy="most_frequent"), OneHotEncoder(handle_unknown="ignore")), cat),
-    ])
-    return Pipeline([("prep", prep), ("model", _estimator(task, model))]), num, cat
+    ], sparse_threshold=0)
+    return Pipeline([("prep", prep), ("model", estimators.build(task, model))]), num, cat
 
 
-def _importance(pipe: Pipeline, num: list[str], cat: list[str]) -> pd.DataFrame:
+def _importance(pipe: Pipeline, num: list[str], cat: list[str], Xte: pd.DataFrame, yte: pd.Series) -> pd.DataFrame:
+    """Built-in importances or coefficients; otherwise permutation importance on the test set."""
     est = pipe.named_steps["model"]
     names = list(pipe.named_steps["prep"].get_feature_names_out())
     if hasattr(est, "feature_importances_"):
         w = est.feature_importances_
     elif hasattr(est, "coef_"):
         w = np.abs(np.ravel(est.coef_) if est.coef_.ndim == 1 else est.coef_[0])
-    else:
+    elif type(est).__name__.startswith("Dummy"):
         return pd.DataFrame(columns=["X", "importance"])
+    else:
+        perm = permutation_importance(pipe, Xte, yte, n_repeats=5, random_state=SEED)
+        imp = pd.DataFrame({"X": list(Xte.columns), "importance": np.clip(perm.importances_mean, 0, None)})
+        imp = imp.assign(importance=imp["importance"] / max(imp["importance"].sum(), 1e-12))
+        return imp.sort_values("importance", ascending=False).reset_index(drop=True)
 
     def orig(n: str) -> str:
         body = n.split("__", 1)[1]
@@ -101,13 +100,13 @@ def fit_tabular(df: pd.DataFrame, y: str, X: list[str], task: str, model: str, t
     strat = d[y] if task == "classification" and d[y].value_counts().min() >= 2 else None
     Xtr, Xte, ytr, yte = train_test_split(d[X], d[y], test_size=test_size, random_state=SEED, stratify=strat)
     try:
-        pipe, num, cat = _pipeline(d, X, task, model)
+        pipe, num, cat = pipeline(d, X, task, model)
         pipe.fit(Xtr, ytr)
     except Exception as e:  # user data can be anything; show the reason on screen
         return {"ok": False, "msg": tr("training failed: {e}", e=e)}
     metrics = _class_metrics(pipe, Xte, yte) if task == "classification" else _reg_metrics(pipe, Xte, yte)
     pred = pd.DataFrame({"actual": yte.to_numpy(), "predicted": pipe.predict(Xte)})
-    return {"ok": True, "metrics": metrics, "importance": _importance(pipe, num, cat), "pred": pred,
+    return {"ok": True, "metrics": metrics, "importance": _importance(pipe, num, cat, Xte, yte), "pred": pred,
             "n_train": len(Xtr), "n_test": len(Xte)}
 
 
@@ -119,7 +118,7 @@ def to_series(df: pd.DataFrame, date: str, y: str, freq: str = "D", agg: str = "
     return s.interpolate(limit_direction="both").rename(y)
 
 
-def _forecast(train: pd.Series, steps: int, model: str, freq: str) -> np.ndarray:
+def forecast(train: pd.Series, steps: int, model: str, freq: str) -> np.ndarray:
     m = SEASON.get(freq, 7)
     if model == "naive":
         last = train.iloc[-m:].to_numpy() if len(train) >= m else train.iloc[-1:].to_numpy()
@@ -146,8 +145,8 @@ def fit_timeseries(s: pd.Series, model: str, horizon: int, freq: str = "D") -> d
         return {"ok": False, "msg": tr("only {n} points, need more than twice the horizon ({h})", n=len(s), h=horizon)}
     train, test = s.iloc[:-horizon], s.iloc[-horizon:]
     try:
-        back = _forecast(train, horizon, model, freq)
-        ahead = _forecast(s, horizon, model, freq)
+        back = forecast(train, horizon, model, freq)
+        ahead = forecast(s, horizon, model, freq)
     except Exception as e:  # e.g. the model fails to converge; show the reason on screen
         return {"ok": False, "msg": tr("training failed: {e}", e=e)}
     mae = float(np.mean(np.abs(test.to_numpy() - back)))

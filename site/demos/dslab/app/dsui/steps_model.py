@@ -7,7 +7,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from dskit import codegen, i18n, models, profile, relate
+from dskit import codegen, estimators, i18n, models, profile, relate
 from dskit.i18n import tr
 from dskit.profile import CAT, DATE, NUM
 
@@ -193,7 +193,10 @@ def _tab_models(t: str, df: pd.DataFrame, y: str, X: list[str], task: str):
     best = None
     left, right = st.columns([LEFT, RIGHT], gap="large")
     with left:
-        picks = st.multiselect(tr("Models to compare"), list(names), default=list(names), format_func=lambda m: tr(names[m]))
+        prev = st.session_state.models.get(task) or estimators.defaults(task)
+        picks = st.multiselect(tr("Models to compare"), list(names), default=[m for m in prev if m in names],
+                               format_func=lambda m: tr(names[m]))
+        st.session_state.models = {**st.session_state.models, task: picks}
         test = st.slider(tr("Test share"), 0.1, 0.5, 0.25, 0.05)
         with st.spinner(tr("Training…")):
             runs = {m: _fit_tab(df, y, X, task, m, test, i18n.get_lang()) for m in picks}
